@@ -1,0 +1,133 @@
+/*========================================================================================================================================================
+                                                SCHEMAS DE ZOD PARA CADA TOOL
+==============================================================================================================================================================*/
+import { z } from "zod";
+
+//==================================================================================================
+//                                  VALIDACIONES COMPARTIDAS
+//==================================================================================================
+
+const ownerSchema = z
+    .string()
+    .trim()
+    .min(1, "El propietario es obligatorio")
+    .max(39, "El propietario no puede superar 39 caracteres")
+    .regex(/^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/, "El propietario contiene caracteres no permitidos");
+
+
+const repositoryNameSchema = z
+    .string()
+    .trim()
+    .min(1, "El repositorio es obligatorio")
+    .max(100, "El repositorio no puede superar 100 caracteres");
+
+
+const newRepositoryNameSchema = z
+    .string()
+    .trim()
+    .min(3, "El nombre debe tener al menos 3 caracteres")
+    .max(100, "El nombre no puede superar 100 caracteres")
+    .regex(/^[a-zA-Z0-9-]+$/, "Solo se permiten letras, números y guiones");
+
+
+//=====================================================================================================
+//                                     INPUT SCHEMAS
+//=====================================================================================================
+
+// 1. Crear repositorio
+
+export const createRepositoryInputSchema = z.object({
+    name: newRepositoryNameSchema.describe(
+        "Nombre único del nuevo repositorio"
+    ),
+
+    description: z.string()
+        .trim()
+        .min(1, "La descripción es oligatoria")
+        .max(350, "La descripción no puede superar 350 caracteres")
+        .describe("Descripción del repositorio")
+
+}).strict();
+
+
+
+// 2. Crear Issue
+
+export const createIssueInputSchema = z.object({
+    owner: ownerSchema.describe("Usuario u organización propietaria"),
+    repo: repositoryNameSchema.describe("Nombre del repositorio existente"),
+
+    title: z.string()
+        .trim()
+        .min(1, "El título es obligatorio")
+        .max(100, "El título no puede superar 100 caracteres")
+        .describe("Título del nuevo issue"),
+    
+    body: z.string()
+        .min(1, "El contenido del issue es obligatorio")
+        .describe("Descripción detallada del issue en markdown")
+
+}).strict();
+
+
+
+// 3. Listar repositorios
+
+export const listRepositoriesInputSchema = z.object({})
+    .strict()
+    .describe("Lista los repositorios del usuario autenticado");
+
+
+
+// 4. Crear commit
+
+export const createCommitInputSchema = z.object({
+    owner: ownerSchema.describe("Propietario del repositorio"),
+    repo: repositoryNameSchema.describe("Repositorio de destino"),
+
+    path: z.string()
+        .trim()
+        .min(1, "La ruta del archivo es obligatoria")
+        .refine(
+            (value) =>
+                !value.startsWith("/") &&
+                !value.includes("\\") &&
+                value.split("/").every(
+                    (part) => part.length > 0 && part !== "." && part !== ".."
+                ),
+            "La ruta del archivo no es válida"
+        )
+        .describe("Ruta relativa del archivo dentro del repositorio"),
+
+    message: z.string()
+        .trim()
+        .min(1, "El mensaje del commit es obligatorio")
+        .describe("Mensaje descriptivo del commit"),
+
+    content: z.string()
+        .describe("Contenido del archivo en texto UTF-8"),
+
+    branch: z.string()
+        .trim()
+        .min(1, "La rama no puede estar vacía")
+        .optional()
+        .describe("Rama de destino; utiliza la rama predeterminada si se omite")
+
+}).strict();
+
+
+
+// 5. Listar issues
+
+export const listIssuesInputSchema = z.object({
+    owner: ownerSchema.describe("Propietario del repositorio"),
+    repo: repositoryNameSchema.describe("Repositorio cuyos issues serán consultados"),
+
+    perpage: z.number()
+        .int("La cantidad debe ser un entero")
+        .min(1, "El mínimo es 1")
+        .max(100, "El máximo permitido es 100")
+        .optional()
+        .describe("Cantidad máxima de issues por consulta")
+
+}).strict();
