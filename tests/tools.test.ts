@@ -9,9 +9,7 @@ import {
     createIssueInputSchema,
     listRepositoriesInputSchema,
     createCommitInputSchema,
-    listIssuesInputSchema,
-    createRepositoryOutputSchema
-
+    listIssuesInputSchema
 } from "../src/schemas/schemas";
 
 
@@ -127,3 +125,28 @@ describe("createCommitInputSchema", () => {
 
 
 
+//===================================== TEST PARA LIST ISSUES ========================================
+
+describe("listIssuesInputSchema", () => {
+
+    it("Debe aceptar el máximo de 100 resultados", () => {
+        const result = listIssuesInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            perPage: 100
+        });
+
+        expect(result.success).toBe(true);
+    });
+
+    it("Debe rechazar más de 100 resultados", () => {
+        const result = listIssuesInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            perPage: 101
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+})
