@@ -62,7 +62,7 @@ export const createIssueInputSchema = z.object({
         .min(1, "El título es obligatorio")
         .max(100, "El título no puede superar 100 caracteres")
         .describe("Título del nuevo issue"),
-    
+
     body: z.string()
         .min(1, "El contenido del issue es obligatorio")
         .describe("Descripción detallada del issue en markdown")
@@ -139,7 +139,7 @@ export const listIssuesInputSchema = z.object({
 //                                  OUTPUT SCHEMAS
 //================================================================================================
 
-const repositoryOutputSchema = z.object ({
+const repositoryOutputSchema = z.object({
     id: z.number().int().positive(),
     name: z.string(),
     fullName: z.string(),
@@ -152,7 +152,7 @@ const repositoryOutputSchema = z.object ({
 }).strict()
 
 
-const issueOutputSchema = z.object ({
+const issueOutputSchema = z.object({
     id: z.number().int().positive(),
     number: z.number().int().positive(),
     title: z.string(),
@@ -210,14 +210,24 @@ export const listIssuesOutputSchema = z.object({
 //=================================================================================================
 
 // Input schemas
-export type CreateRepositoryInput = z.infer <typeof createRepositoryInputSchema>;
+export type CreateRepositoryInput = z.infer<typeof createRepositoryInputSchema>;
 
-export type CreateIssueInput = z.infer <typeof createIssueInputSchema>;
+export type CreateIssueInput = z.infer<typeof createIssueInputSchema>;
 
-export type ListRepositoriesInput = z.infer <typeof listRepositoriesInputSchema>;
+export type ListRepositoriesInput = z.infer<typeof listRepositoriesInputSchema>;
 
-export type CreateCommitInput = z.infer <typeof createCommitInputSchema>;
+export type CreateCommitInput = z.infer<typeof createCommitInputSchema>;
 
-export type ListIssuesInput = z.infer <typeof listIssuesInputSchema>;
+export type ListIssuesInput = z.infer<typeof listIssuesInputSchema>;
 
 
+// Output schemas
+export type CreateRepositoryOutput = z.infer<typeof createRepositoryOutputSchema>;
+
+export type CreateIssueOutput = z.infer<typeof createIssueOutputSchema>;
+
+export type ListRepositoriesOutput = z.infer<typeof listRepositoriesOutputSchema>;
+
+export type CreateCommitOutput = z.infer<typeof createCommitOutputSchema>;
+
+export type ListIssueOutput = z.infer<typeof listIssuesOutputSchema>;
