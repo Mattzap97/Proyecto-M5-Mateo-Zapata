@@ -131,3 +131,39 @@ export const listIssuesInputSchema = z.object({
         .describe("Cantidad máxima de issues por consulta")
 
 }).strict();
+
+
+
+
+//================================================================================================
+//                                  OUTPUT SCHEMAS
+//================================================================================================
+
+const repositoryOutputSchema = z.object ({
+    id: z.number().int().positive(),
+    name: z.string(),
+    fullName: z.string(),
+    description: z.string().nullable(),
+    isPrivate: z.boolean(),
+    htmlUrl: z.url(),
+    defaultBranch: z.string().nullable(),
+    updatedAt: z.iso.datetime()
+
+}).strict()
+
+
+const issueOutputSchema = z.object ({
+    id: z.number().int().positive(),
+    number: z.number().int().positive(),
+    title: z.string(),
+    body: z.string().nullable(),
+    state: z.enum(["open", "closed"]),
+    htmlUrl: z.url(),
+    author: z.string(),
+    createdAt: z.iso.datetime(),
+    labels: z.array(z.string())
+
+}).strict()
+
+
+
