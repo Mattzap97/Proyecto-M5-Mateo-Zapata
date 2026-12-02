@@ -42,3 +42,34 @@ describe("createRepositoryInputSchema", () => {
 
 
 
+//========================================= TEST PARA CREATE ISSUE ============================================
+
+describe("createIssueInputSchema", () => {
+
+    it("Debe aceptar un issue válido", () => {
+        const result = createIssueInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            title: "Error en login",
+            body: "Descripción del problema"
+        });
+
+        expect(result.success).toBe(true);
+    });
+
+    it("Debe rechazar un issue sin título", () => {
+        const result = createIssueInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            title: " ",
+            body: "descripción del problema"
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+});
+
+
+
+
