@@ -94,3 +94,36 @@ describe("listRepositoriesInputSchema", () => {
 
 
 
+//======================================== TEST PARA CREATE COMMIT ===========================================
+
+describe("createCommitInputSchema", () => {
+
+    it("Debe aceptar un commit válido", () => {
+        const result = createCommitInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            path: "src/index.ts",
+            message: "feat: Falta agregar funcionalidad",
+            content: "console.log('Hola mundo')",
+            branch: "main"
+        });
+
+        expect(result.success).toBe(true);
+    });
+
+    it("Debe rechazar rutas que intenten salir del repositorio", () => {
+        const result = createCommitInputSchema.safeParse({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            path: "../secret.txt",
+            message: "test",
+            content: "contenido"
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+});
+
+
+
