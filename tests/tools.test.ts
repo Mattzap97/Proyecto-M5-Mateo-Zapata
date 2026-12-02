@@ -72,4 +72,25 @@ describe("createIssueInputSchema", () => {
 
 
 
+//======================================= TEST PARA LIST REPOSITORIES =======================================
+
+describe("listRepositoriesInputSchema", () => {
+
+    it("Debe aceptar un objeto vacío", () => {
+        const result = listRepositoriesInputSchema.safeParse({});
+
+        expect(result.success).toBe(true);
+    });
+
+    it("Debe rechazar propiedades adicionales", () => {
+        const result = listRepositoriesInputSchema.safeParse({
+            owner: "Mateo-Zapata"
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+});
+
+
 
