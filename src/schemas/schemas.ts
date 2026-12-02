@@ -205,4 +205,19 @@ export const listIssuesOutputSchema = z.object({
 
 
 
+//=================================================================================================
+//                                  TYPESCRIPT TYPES
+//=================================================================================================
+
+// Input schemas
+export type CreateRepositoryInput = z.infer <typeof createRepositoryInputSchema>;
+
+export type CreateIssueInput = z.infer <typeof createIssueInputSchema>;
+
+export type ListRepositoriesInput = z.infer <typeof listRepositoriesInputSchema>;
+
+export type CreateCommitInput = z.infer <typeof createCommitInputSchema>;
+
+export type ListIssuesInput = z.infer <typeof listIssuesInputSchema>;
+
 
