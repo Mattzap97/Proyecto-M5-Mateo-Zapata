@@ -167,3 +167,42 @@ const issueOutputSchema = z.object ({
 
 
 
+//=================================================================================================
+//                                 OUTPUT CONTRACTS
+//=================================================================================================
+
+export const createRepositoryOutputSchema = z.object({
+    repository: repositoryOutputSchema
+}).strict()
+
+
+export const createIssueOutputSchema = z.object({
+    issue: issueOutputSchema
+}).strict()
+
+
+export const listRepositoriesOutputSchema = z.object({
+    repositories: z.array(repositoryOutputSchema)
+}).strict()
+
+
+export const createCommitOutputSchema = z.object({
+    repository: z.string(),
+    path: z.string(),
+    branch: z.string(),
+    sha: z.string(),
+    message: z.string(),
+    htmlUrl: z.url()
+
+}).strict()
+
+
+export const listIssuesOutputSchema = z.object({
+    repository: z.string(),
+    issues: z.array(issueOutputSchema)
+}).strict()
+
+
+
+
+
