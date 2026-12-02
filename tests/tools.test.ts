@@ -19,7 +19,7 @@ describe("createRepositoryInputSchema", () => {
 
     it("Debe aceptar un repositorio válido", () => {
         const result = createRepositoryInputSchema.safeParse({
-            name: "Mi repositorio",
+            name: "mi-repositorio",
             description: "Proyecto de prueba"
         });
 

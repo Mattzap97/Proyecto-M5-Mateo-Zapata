@@ -123,7 +123,7 @@ export const listIssuesInputSchema = z.object({
     owner: ownerSchema.describe("Propietario del repositorio"),
     repo: repositoryNameSchema.describe("Repositorio cuyos issues serán consultados"),
 
-    perpage: z.number()
+    perPage: z.number()
         .int("La cantidad debe ser un entero")
         .min(1, "El mínimo es 1")
         .max(100, "El máximo permitido es 100")
