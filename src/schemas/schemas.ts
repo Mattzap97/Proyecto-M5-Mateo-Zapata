@@ -255,7 +255,34 @@ export const listIssuesOutputSchema = z.object({
 //                                  ERROR OUTPUT SCHEMA
 //=================================================================================================
 
+export const ErrorOutputSchema = z.object({
+    ok: z.literal(false),
 
+    error: z.object({
+        code: z.enum([
+            "VALIDATION_ERROR",
+            "AUTHENTICATION_ERROR",
+            "PERMISSION_ERROR",
+            "NOT_FOUND",
+            "RATE_LIMIT_EXCEDED",
+            "GITHUB_API_ERROR",
+            "NETWORK_ERROR",
+            "NOT_IMPLEMENTED",
+            "INTERNAL_ERROR"
+        ]),
+
+        message: z.string(),
+
+        details: z.array(z.object({
+            path: z.string,
+            message: z.string()
+        }). strict()
+    ).optional(),
+
+    hint: z.string().optional()
+    }).strict()
+
+}).strict();
 
 
 
