@@ -1,7 +1,7 @@
 /*========================================================================================================================================================
                                                 SCHEMAS DE ZOD PARA CADA TOOL
 ==============================================================================================================================================================*/
-import { z } from "zod";
+import { toJSONSchema, z } from "zod";
 
 //==================================================================================================
 //                                  VALIDACIONES COMPARTIDAS
@@ -284,6 +284,27 @@ export const ErrorOutputSchema = z.object({
 
 }).strict();
 
+
+
+//=================================================================================================
+//                                  toJSONSchema GENERATION
+//=================================================================================================
+
+// INPUT: Refleja los datos que puede enviar el cliente
+
+export const CreateRepositoryInputJsonSchema = toJSONSchema(createRepositoryInputSchema);
+export const CreateIssueInputJsonSchema = toJSONSchema(createIssueInputSchema);
+export const ListRepositoriesInputJsonSchema = toJSONSchema(listRepositoriesInputSchema);
+export const CreateCommitInputJsonSchema = toJSONSchema(createCommitInputSchema);
+export const ListIssuesInputJsonSchema = toJSONSchema(listIssuesInputSchema);
+
+// OUTPUT: Refleja los datos que devuelve cada herramienta
+
+export const createRepositoryOutputJsonSchema = toJSONSchema(createRepositoryOutputSchema);
+export const createIssueOutputJsonSchema = toJSONSchema(createIssueOutputSchema);
+export const listRepositoriesOutputJsonSchema = toJSONSchema(listRepositoriesOutputSchema);
+export const CreateCommitOutputJsonSchema = toJSONSchema(createCommitOutputSchema);
+export const ListIssuesOutputJsonSchema = toJSONSchema(listIssuesOutputSchema)
 
 
 
