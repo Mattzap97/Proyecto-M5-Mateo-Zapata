@@ -12,14 +12,15 @@ const ownerSchema = z
     .trim()
     .min(1, "El propietario es obligatorio")
     .max(39, "El propietario no puede superar 39 caracteres")
-    .regex(/^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/, "El propietario contiene caracteres no permitidos");
+    .regex(/^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/, "El nombre del propietario no tiene un formato válido");
 
 
 const repositoryNameSchema = z
     .string()
     .trim()
     .min(1, "El repositorio es obligatorio")
-    .max(100, "El repositorio no puede superar 100 caracteres");
+    .max(100, "El repositorio no puede superar 100 caracteres")
+    .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/, "El nombre del repositorio contiene caracteres no permitidos");
 
 
 const newRepositoryNameSchema = z
@@ -38,10 +39,11 @@ const newRepositoryNameSchema = z
 
 export const createRepositoryInputSchema = z.object({
     name: newRepositoryNameSchema.describe(
-        "Nombre único del nuevo repositorio"
+        "Nombre único del nuevo repositorio de GitHub"
     ),
 
-    description: z.string()
+    description: z
+        .string()
         .trim()
         .min(1, "La descripción es oligatoria")
         .max(350, "La descripción no puede superar 350 caracteres")
@@ -54,16 +56,18 @@ export const createRepositoryInputSchema = z.object({
 // 2. Crear Issue
 
 export const createIssueInputSchema = z.object({
-    owner: ownerSchema.describe("Usuario u organización propietaria"),
+    owner: ownerSchema.describe("Usuario u organización propietaria del repositorio"),
     repo: repositoryNameSchema.describe("Nombre del repositorio existente"),
 
-    title: z.string()
+    title: z
+        .string()
         .trim()
         .min(1, "El título es obligatorio")
         .max(100, "El título no puede superar 100 caracteres")
         .describe("Título del nuevo issue"),
 
-    body: z.string()
+    body: z
+        .string()
         .min(1, "El contenido del issue es obligatorio")
         .describe("Descripción detallada del issue en markdown")
 
@@ -73,7 +77,8 @@ export const createIssueInputSchema = z.object({
 
 // 3. Listar repositorios
 
-export const listRepositoriesInputSchema = z.object({})
+export const listRepositoriesInputSchema = z
+    .object({})
     .strict()
     .describe("Lista los repositorios del usuario autenticado");
 
@@ -85,29 +90,28 @@ export const createCommitInputSchema = z.object({
     owner: ownerSchema.describe("Propietario del repositorio"),
     repo: repositoryNameSchema.describe("Repositorio de destino"),
 
-    path: z.string()
+    path: z
+        .string()
         .trim()
         .min(1, "La ruta del archivo es obligatoria")
-        .refine(
-            (value) =>
-                !value.startsWith("/") &&
-                !value.includes("\\") &&
-                value.split("/").every(
-                    (part) => part.length > 0 && part !== "." && part !== ".."
-                ),
-            "La ruta del archivo no es válida"
+        .regex(
+            /^(?!\/)(?!\.\.?($|\/))(?!.*\/\.\.?($|\/))(?!.*\/\/)[^\\]+$/,
+            "La ruta debe ser relativa y no puede contener segmentos . o .."
         )
         .describe("Ruta relativa del archivo dentro del repositorio"),
 
-    message: z.string()
+    message: z
+        .string()
         .trim()
         .min(1, "El mensaje del commit es obligatorio")
         .describe("Mensaje descriptivo del commit"),
 
-    content: z.string()
+    content: z
+        .string()
         .describe("Contenido del archivo en texto UTF-8"),
 
-    branch: z.string()
+    branch: z
+        .string()
         .trim()
         .min(1, "La rama no puede estar vacía")
         .optional()
@@ -123,11 +127,12 @@ export const listIssuesInputSchema = z.object({
     owner: ownerSchema.describe("Propietario del repositorio"),
     repo: repositoryNameSchema.describe("Repositorio cuyos issues serán consultados"),
 
-    perPage: z.number()
-        .int("La cantidad debe ser un entero")
+    perPage: z
+        .number()
+        .int("La cantidad debe ser un número entero")
         .min(1, "El mínimo es 1")
         .max(100, "El máximo permitido es 100")
-        .optional()
+        .default(30)
         .describe("Cantidad máxima de issues por consulta")
 
 }).strict();
@@ -139,7 +144,7 @@ export const listIssuesInputSchema = z.object({
 //                                  OUTPUT SCHEMAS
 //================================================================================================
 
-const repositoryOutputSchema = z.object({
+export const repositoryOutputSchema = z.object({
     id: z.number().int().positive(),
     name: z.string(),
     fullName: z.string(),
@@ -152,7 +157,7 @@ const repositoryOutputSchema = z.object({
 }).strict()
 
 
-const issueOutputSchema = z.object({
+export const issueOutputSchema = z.object({
     id: z.number().int().positive(),
     number: z.number().int().positive(),
     title: z.string(),
@@ -168,39 +173,89 @@ const issueOutputSchema = z.object({
 
 
 //=================================================================================================
-//                                 OUTPUT CONTRACTS
+//                                 SUCCESS OUTPUT SCHEMAS
 //=================================================================================================
 
-export const createRepositoryOutputSchema = z.object({
-    repository: repositoryOutputSchema
-}).strict()
+// 1. Crear Repositorio
 
+export const createRepositoryOutputSchema = z.object({
+    ok: z.literal(true),
+    data: repositoryOutputSchema,
+    meta: z.object({
+        createdAt: z.iso.datetime}),
+    warnings: z.array(z.string())
+
+}).strict();
+
+
+// 2. Crear issue
 
 export const createIssueOutputSchema = z.object({
-    issue: issueOutputSchema
-}).strict()
+    ok: z.literal(true),
+    data: issueOutputSchema,
+    meta: z.object({
+        createdAt: z.iso.datetime}),
+    warnings: z.array(z.string())
 
+}).strict();
+
+
+// 3. Listar repositorios
 
 export const listRepositoriesOutputSchema = z.object({
-    repositories: z.array(repositoryOutputSchema)
-}).strict()
+    ok: z.literal(true),
+    data: z.array(repositoryOutputSchema),
+    meta: z.object({
+        total: z.number().int().nonnegative()}),
+    warnings: z.array(z.string())
+
+}).strict();
 
 
 export const createCommitOutputSchema = z.object({
-    repository: z.string(),
-    path: z.string(),
-    branch: z.string(),
-    sha: z.string(),
-    message: z.string(),
-    htmlUrl: z.url()
+    ok: z.literal(true),
 
-}).strict()
+    data: z.object({
+        repository: z.string(),
+        path: z.string(),
+        branch: z.string(),
+        commitSha: z.string(),
+        message: z.string(),
+        commitUrl: z.url()
 
+    }).strict(),
+
+    meta: z.object({
+        operation: z.enum(["created", "updated"])
+    }),
+
+    warnings: z.array(z.string())
+    
+}).strict();
+
+
+
+// 5. Listar Issues
 
 export const listIssuesOutputSchema = z.object({
-    repository: z.string(),
-    issues: z.array(issueOutputSchema)
-}).strict()
+    ok: z.literal(true),
+    data: z.array(issueOutputSchema),
+    meta: z.object({
+        total: z.number().int().nonnegative(),
+        perPage: z.number().int().positive()
+    }),
+
+    warnings: z.array(z.string())
+
+}).strict();
+
+
+
+//=================================================================================================
+//                                  ERROR OUTPUT SCHEMA
+//=================================================================================================
+
+
 
 
 
