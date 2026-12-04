@@ -208,5 +208,50 @@ export function toErrorOutput(error: unknown): ErrorOutput {
 
 
 
-//
+//=================================== COMMON TOOL HANDLER ===========================================
 
+export function createToolHandler<TInput, TOutput extends Record<string, unknown>> (
+    toolName: string,
+    action: (input: TInput) => Promise<TOutput>
+):  (input: TInput) => Promise<CallToolResult> {
+
+    return async(input: TInput): Promise<CallToolResult> => {
+        
+        try{
+            const output = await action(input)
+
+            return {
+                content: [
+                    {
+                        type: "text",
+                        text: JSON.stringify(output, null, 2)
+                    }
+                ],
+
+                structuredContent: {...output}
+            };
+
+        } catch (error: unknown) {
+            const errorOutput = toErrorOutput(error);
+
+
+            //No se registran tokens, credenciales o stack traces en la comunicación STDIO
+            console.error(
+            `[MCP][${toolName}] ${errorOutput.error.code}: ${errorOutput.error.message}`
+            );
+
+            return {
+                content: [
+                    {
+                        type: "text",
+                        text: JSON.stringify(errorOutput, null, 2)
+                    }
+                ],
+
+                isError: true
+            };
+        }
+
+    };
+
+}
