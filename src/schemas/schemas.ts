@@ -303,9 +303,9 @@ export const ListIssuesInputJsonSchema = toJSONSchema(listIssuesInputSchema);
 
 // OUTPUT: Refleja los datos que devuelve cada herramienta
 
-export const createRepositoryOutputJsonSchema = toJSONSchema(createRepositoryOutputSchema);
-export const createIssueOutputJsonSchema = toJSONSchema(createIssueOutputSchema);
-export const listRepositoriesOutputJsonSchema = toJSONSchema(listRepositoriesOutputSchema);
+export const CreateRepositoryOutputJsonSchema = toJSONSchema(createRepositoryOutputSchema);
+export const CreateIssueOutputJsonSchema = toJSONSchema(createIssueOutputSchema);
+export const ListRepositoriesOutputJsonSchema = toJSONSchema(listRepositoriesOutputSchema);
 export const CreateCommitOutputJsonSchema = toJSONSchema(createCommitOutputSchema);
 export const ListIssuesOutputJsonSchema = toJSONSchema(listIssuesOutputSchema)
 

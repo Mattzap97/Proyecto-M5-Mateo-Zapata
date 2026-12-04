@@ -33,6 +33,7 @@ export class AppError extends Error {
 }
 
 
+
 //========================================= ERROR NORMALIZATION ======================================
 
 function getHttpStatus(error: unknown): number | undefined {
