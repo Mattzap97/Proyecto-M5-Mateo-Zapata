@@ -182,7 +182,8 @@ export const createRepositoryOutputSchema = z.object({
     ok: z.literal(true),
     data: repositoryOutputSchema,
     meta: z.object({
-        createdAt: z.iso.datetime}),
+        createdAt: z.iso.datetime
+    }),
     warnings: z.array(z.string())
 
 }).strict();
@@ -194,7 +195,8 @@ export const createIssueOutputSchema = z.object({
     ok: z.literal(true),
     data: issueOutputSchema,
     meta: z.object({
-        createdAt: z.iso.datetime}),
+        createdAt: z.iso.datetime
+    }),
     warnings: z.array(z.string())
 
 }).strict();
@@ -206,7 +208,8 @@ export const listRepositoriesOutputSchema = z.object({
     ok: z.literal(true),
     data: z.array(repositoryOutputSchema),
     meta: z.object({
-        total: z.number().int().nonnegative()}),
+        total: z.number().int().nonnegative()
+    }),
     warnings: z.array(z.string())
 
 }).strict();
@@ -230,7 +233,7 @@ export const createCommitOutputSchema = z.object({
     }),
 
     warnings: z.array(z.string())
-    
+
 }).strict();
 
 
@@ -276,10 +279,10 @@ export const ErrorOutputSchema = z.object({
         details: z.array(z.object({
             path: z.string,
             message: z.string()
-        }). strict()
-    ).optional(),
+        }).strict()
+        ).optional(),
 
-    hint: z.string().optional()
+        hint: z.string().optional()
     }).strict()
 
 }).strict();
@@ -334,3 +337,6 @@ export type ListRepositoriesOutput = z.infer<typeof listRepositoriesOutputSchema
 export type CreateCommitOutput = z.infer<typeof createCommitOutputSchema>;
 
 export type ListIssueOutput = z.infer<typeof listIssuesOutputSchema>;
+
+
+export type ErrorOutput = z.infer<typeof ErrorOutputSchema>;
