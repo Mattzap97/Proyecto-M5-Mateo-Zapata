@@ -42,7 +42,7 @@ export const createRepositoryTool = {
     annotations: {
         readOnlyHint: false,
         destructiveHint: false,
-        idepotentHint: false
+        idempotentHint: false
     },
 
     handler: createToolHandler(

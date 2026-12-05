@@ -12,7 +12,7 @@ export function createMcpServer(): McpServer {
 
     const server = new McpServer({
         name: "m5b_mcp_server",
-        version: "0.1.0"
+        version: "0.2.0"
     });
 
     registerGithubTools(server);

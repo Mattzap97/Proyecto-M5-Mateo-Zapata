@@ -18,3 +18,12 @@ async function main(): Promise<void> {
     console.error("[MCP] servidor iniciado correctamente mediante STDIO");
 
 }
+
+
+//EJECUCIÓN DEL MCP SERVER
+main().catch((error: unknown) => {
+
+    console.error("[MCP] Error fatal al iniciar el servidor:", error);
+
+    process.exit(1);
+})

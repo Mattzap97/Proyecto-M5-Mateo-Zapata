@@ -148,10 +148,16 @@ export const repositoryOutputSchema = z.object({
     id: z.number().int().positive(),
     name: z.string(),
     fullName: z.string(),
-    description: z.string().nullable(),
+    description: z.union([
+        z.string(),
+        z.null()
+    ]),
     isPrivate: z.boolean(),
     htmlUrl: z.url(),
-    defaultBranch: z.string().nullable(),
+    defaultBranch: z.union([
+        z.string(),
+        z.null()
+    ]),
     updatedAt: z.iso.datetime()
 
 }).strict()
@@ -161,7 +167,7 @@ export const issueOutputSchema = z.object({
     id: z.number().int().positive(),
     number: z.number().int().positive(),
     title: z.string(),
-    body: z.string().nullable(),
+    body: z.string().min(0).nullable(),
     state: z.enum(["open", "closed"]),
     htmlUrl: z.url(),
     author: z.string(),
@@ -182,7 +188,7 @@ export const createRepositoryOutputSchema = z.object({
     ok: z.literal(true),
     data: repositoryOutputSchema,
     meta: z.object({
-        createdAt: z.iso.datetime
+        createdAt: z.iso.datetime()
     }),
     warnings: z.array(z.string())
 
@@ -195,7 +201,7 @@ export const createIssueOutputSchema = z.object({
     ok: z.literal(true),
     data: issueOutputSchema,
     meta: z.object({
-        createdAt: z.iso.datetime
+        createdAt: z.iso.datetime()
     }),
     warnings: z.array(z.string())
 

@@ -37,7 +37,7 @@ export const listRepositoriesTool = {
     outputZodSchema: listRepositoriesOutputSchema,
 
     annotations: {
-        readOnlyHint: false,
+        readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true
     },

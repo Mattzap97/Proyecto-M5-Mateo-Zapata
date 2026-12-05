@@ -40,9 +40,9 @@ export const createCommitTool = {
     outputZodSchema: createCommitOutputSchema,
 
     annotations: {
-        readOnlyHint: false,
-        destructiveHint: true,
-        idempotentHint: false
+        readOnlyHint: false,                //Solamente consulta información
+        destructiveHint: true,              //No elimina ni modifica datos
+        idempotentHint: false               //Repetir la consulta no genera efectos secundarios
     },
 
     handler: createToolHandler(
