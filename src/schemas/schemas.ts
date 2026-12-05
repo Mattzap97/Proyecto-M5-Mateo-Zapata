@@ -336,7 +336,7 @@ export type ListRepositoriesOutput = z.infer<typeof listRepositoriesOutputSchema
 
 export type CreateCommitOutput = z.infer<typeof createCommitOutputSchema>;
 
-export type ListIssueOutput = z.infer<typeof listIssuesOutputSchema>;
+export type ListIssuesOutput = z.infer<typeof listIssuesOutputSchema>;
 
 
 export type ErrorOutput = z.infer<typeof ErrorOutputSchema>;
