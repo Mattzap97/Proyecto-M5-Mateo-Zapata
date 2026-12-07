@@ -273,7 +273,7 @@ export const ErrorOutputSchema = z.object({
             "AUTHENTICATION_ERROR",
             "PERMISSION_ERROR",
             "NOT_FOUND",
-            "RATE_LIMIT_EXCEDED",
+            "RATE_LIMIT_EXCEEDED",
             "GITHUB_API_ERROR",
             "NETWORK_ERROR",
             "NOT_IMPLEMENTED",
