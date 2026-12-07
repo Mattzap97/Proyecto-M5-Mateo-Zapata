@@ -105,7 +105,7 @@ export function normalizeGitHubError(error: unknown): AppError {
 
     const retryAfter = headers["retry-after"];
 
-    
+
     //401: Autenticación
     if(status === 401){
 
@@ -225,4 +225,61 @@ export function normalizeGitHubError(error: unknown): AppError {
     );
 
 
+}
+
+
+
+//======================== EXPONENTIAL BACKOFF + ERROR HANDLING ================================
+
+export async function withGitHubErrorHandling<T>(
+    operationName: string,
+    operation: () => Promise<T>,
+    options: GitHubRetryOptions = {}
+): Promise<T> {
+
+    const retrySafe = options.retrySafe ?? false;
+
+    const maxAttempts = retrySafe ? options.maxAttempts ?? 3 : 1;
+
+    const baseDelayMs = options.baseDelayMs ?? 500;
+
+    let attempt = 0;
+
+    while(true) {
+        attempt++;
+
+        try {
+            return await operation();
+
+        } catch (error: unknown) {
+
+            if(
+                !retrySafe ||
+                !isTransientError ||
+                attempt >= maxAttempts
+            ) {
+                const appError = normalizeGitHubError(error);
+
+                console.error(
+                    `[GitHub][${operationName}] ${appError.code}`
+                );
+
+                throw appError;
+            }
+
+            const delay =  baseDelayMs * 2 ** (attempt - 1);
+
+            console.error(
+                `[GitHub][${operationName}] Error transitorio. ` +
+                `Reintento ${attempt}/${maxAttempts - 1} en ${delay} ms.`
+            );
+
+            await new Promise<void>((resolve) => {
+                setTimeout(resolve, delay);
+            });
+
+        }
+
+    }
+    
 }
