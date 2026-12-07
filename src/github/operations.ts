@@ -7,7 +7,7 @@ import { Buffer } from "node:buffer";
 import { octokit } from "./client.js"
 import { getGitHubStatus, withGitHubErrorHandling } from "./errors";
 import { AppError } from "../errors";
-import type{
+import type {
     CreateRepositoryInput,
     CreateRepositoryOutput,
     CreateIssueInput,
@@ -35,7 +35,7 @@ type GitHubIssue = Awaited<ReturnType<typeof octokit.rest.issues.create>>["data"
 //========================== DATA MAPPERS =================================
 
 // Transforma el repositorio de GitHub a nuestro contrato
-function mapRepository( repository: GitHubRepository): CreateRepositoryOutput["data"] {
+function mapRepository(repository: GitHubRepository): CreateRepositoryOutput["data"] {
 
     return {
         id: repository.id,
@@ -52,7 +52,7 @@ function mapRepository( repository: GitHubRepository): CreateRepositoryOutput["d
 
 
 // Transforma un issue de GitHub a nuestro contrato
-function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
+function mapIssue(issue: GitHubIssue): CreateIssueOutput["data"] {
 
     return {
         id: issue.id,
@@ -65,7 +65,7 @@ function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
         createdAt: issue.created_at,
 
         labels: issue.labels.flatMap((label) => {
-            if(typeof label === "string") {
+            if (typeof label === "string") {
                 return [label]
             }
 
@@ -78,26 +78,27 @@ function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
 
 
 // 1. CREATE REPOSITORY
-export async function createRepository( input: CreateRepositoryInput): Promise<CreateRepositoryOutput> {
+export async function createRepository(input: CreateRepositoryInput): Promise<CreateRepositoryOutput> {
 
     return withGitHubErrorHandling(
         "create_repository",
         async () => {
 
-            const { data} = 
+            const { data } =
                 await octokit.rest.repos.createForAuthenticatedUser({
                     name: input.name,
-                    description: input.description
+                    description: input.description,
+                    auto_init: true   //GitHub inicializa automáticamente el repositorio con un README
                 });
 
-                return {
-                    ok: true,
-                    data: mapRepository(data),
-                    meta: {
-                        createdAt: data.created_at
-                    },
-                    warnings: []
-                };
+            return {
+                ok: true,
+                data: mapRepository(data),
+                meta: {
+                    createdAt: data.created_at
+                },
+                warnings: []
+            };
         },
 
         {
@@ -110,7 +111,7 @@ export async function createRepository( input: CreateRepositoryInput): Promise<C
 
 
 // 2. CREATE ISSUE
-export async function createIssue( input: CreateIssueInput): Promise<CreateIssueOutput> {
+export async function createIssue(input: CreateIssueInput): Promise<CreateIssueOutput> {
 
     return withGitHubErrorHandling(
         "create_issue",
@@ -124,14 +125,14 @@ export async function createIssue( input: CreateIssueInput): Promise<CreateIssue
                     body: input.body
                 });
 
-                return {
-                    ok: true,
-                    data: mapIssue(data),
-                    meta: {
-                        createdAt: data.created_at
-                    },
-                    warnings: []
-                };
+            return {
+                ok: true,
+                data: mapIssue(data),
+                meta: {
+                    createdAt: data.created_at
+                },
+                warnings: []
+            };
         },
 
         {
@@ -144,7 +145,7 @@ export async function createIssue( input: CreateIssueInput): Promise<CreateIssue
 
 
 // 3. LIST REPOSITORIES
-export function listRepositories( _input: ListRepositoriesInput ): Promise<ListRepositoriesOutput> {
+export function listRepositories(_input: ListRepositoriesInput): Promise<ListRepositoriesOutput> {
 
     return withGitHubErrorHandling(
         "list_repositories",
@@ -182,7 +183,7 @@ export function listRepositories( _input: ListRepositoriesInput ): Promise<ListR
 
 
 // 4. CREATE COMMIT
-export async function createCommit( input: CreateCommitInput ): Promise<CreateCommitOutput> {
+export async function createCommit(input: CreateCommitInput): Promise<CreateCommitOutput> {
 
     return withGitHubErrorHandling(
         "create_commit",
@@ -198,7 +199,7 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
             //resolver la rama
             const branch = input.branch ?? repository.default_branch;
 
-            if(!branch) {
+            if (!branch) {
                 throw new AppError(
                     "GITHUB_API_ERROR",
                     "El repositorio todavía no tiene una rama predeterminada",
@@ -219,8 +220,8 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
             let existingSha: string | undefined;
 
             try {
-                
-                const { data: currentFile} =
+
+                const { data: currentFile } =
                     await octokit.rest.repos.getContent({
                         owner: input.owner,
                         repo: input.repo,
@@ -228,7 +229,7 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
                         ref: branch
                     });
 
-                if(Array.isArray(currentFile)) {
+                if (Array.isArray(currentFile)) {
                     throw new AppError(
                         "VALIDATION_ERROR",
                         "La ruta indicada corresponde a un directorio.",
@@ -238,7 +239,7 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
                     );
                 }
 
-                if(currentFile.type !== "file") {
+                if (currentFile.type !== "file") {
                     throw new AppError(
                         "VALIDATION_ERROR",
                         "La ruta indicada no corresponde a un archivo regular."
@@ -250,20 +251,20 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
             } catch (error: unknown) {
 
                 //solo un 404 al consultar el archivo se interpreta como que todavía no existe
-                if(getGitHubStatus(error) !== 404) {
+                if (getGitHubStatus(error) !== 404) {
                     throw error;
                 }
-                
+
             }
 
             //codificar el contenido en Base64
             const encodedContent = Buffer
                 .from(input.content, "utf8")
                 .toString("base64");
-            
+
             //crear el archivo o actualizarlo
             const { data: result } =
-                await octokit.rest.repos. createOrUpdateFileContents({
+                await octokit.rest.repos.createOrUpdateFileContents({
                     owner: input.owner,
                     repo: input.repo,
                     path: input.path,
@@ -309,7 +310,7 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
 
 // 5. LIST ISSUES
 
-export async function listIssues( input: ListIssuesInput): Promise<ListIssuesOutput> {
+export async function listIssues(input: ListIssuesInput): Promise<ListIssuesOutput> {
 
     return withGitHubErrorHandling(
         "list_issues",
