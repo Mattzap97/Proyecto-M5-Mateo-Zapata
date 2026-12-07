@@ -12,6 +12,7 @@ interface GitHubErrorResponse {
     message?: string;
 
     response?: {
+        status?: number;
         headers?: Record<string, string | number | undefined>;
     };
 
