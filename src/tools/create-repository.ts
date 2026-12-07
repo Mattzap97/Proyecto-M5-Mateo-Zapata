@@ -7,20 +7,16 @@ import {
     type CreateRepositoryOutput
 } from "../schemas/schemas.js"
 
-import { AppError, createToolHandler } from "../errors/index.js"
+import { createToolHandler } from "../errors/index.js"
+
+import { createRepository } from "../github/operations.js";
 
 // HANDLER
-async function createRepositoryHandler(
-    _input: CreateRepositoryInput
-): Promise<CreateRepositoryOutput> {
-    throw new AppError(
-        "NOT_IMPLEMENTED",
-        "La creación de repositorios estará disponible en la integración con GitHub API.",
-        {
-            hint: "La herramienta ya está registrada, pero todavía no ejecuta operaciones en GitHub."
-        }
-    );
+async function createRepositoryHandler( input: CreateRepositoryInput ): Promise<CreateRepositoryOutput> {
+
+    return createRepository(input)
 }
+
 
 
 
