@@ -27,3 +27,48 @@ import { TypeOf } from "zod/v3";
 type GitHubRepository = Awaited<ReturnType<typeof octokit.rest.repos.createForAuthenticatedUser>>["data"];
 
 type GitHubIssue = Awaited<ReturnType<typeof octokit.rest.issues.create>>["data"];
+
+
+
+//========================== DATA MAPPERS =================================
+
+// Transforma el repositorio de GitHub a nuestro contrato
+function mapRepository( repository: GitHubRepository): CreateRepositoryOutput["data"] {
+
+    return {
+        id: repository.id,
+        name: repository.name,
+        fullName: repository.full_name,
+        description: repository.description,
+        isPrivate: repository.private,
+        htmlUrl: repository.html_url,
+        defaultBranch: repository.default_branch,
+        updatedAt: repository.updated_at
+    };
+
+}
+
+
+// Transforma un issue de GitHub a nuestro contrato
+function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
+
+    return {
+        id: issue.id,
+        number: issue.number,
+        title: issue.title,
+        body: issue.body,
+        state: issue.state,
+        htmlUrl: issue.html_url,
+        author: issue.user?.login ?? "unknown",
+        createdAt: issue.created_at,
+
+        labels: issue.labels.flatMap((label) => {
+            if(typeof label === "string") {
+                return [label]
+            }
+
+            return label.name ? [label.name] : [];
+        })
+    };
+    
+}
