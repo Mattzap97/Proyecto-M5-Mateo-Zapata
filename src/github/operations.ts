@@ -70,5 +70,38 @@ function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
             return label.name ? [label.name] : [];
         })
     };
+
+}
+
+
+
+// 1. CREATE REPOSITORY
+export async function createRepository( input: CreateRepositoryInput): Promise<CreateRepositoryOutput> {
+
+    return withGitHubErrorHandling(
+        "create_repository",
+        async () => {
+
+            const { data} = 
+                await octokit.rest.repos.createForAuthenticatedUser({
+                    name: input.name,
+                    description: input.description
+                });
+
+                return {
+                    ok: true,
+                    data: mapRepository(data),
+                    meta: {
+                        createdAt: data.created_at
+                    },
+                    warnings: []
+                };
+        },
+
+        {
+            retrySafe: false
+        }
+
+    );
     
 }
