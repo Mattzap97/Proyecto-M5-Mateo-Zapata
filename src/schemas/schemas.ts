@@ -28,7 +28,7 @@ const newRepositoryNameSchema = z
     .trim()
     .min(3, "El nombre debe tener al menos 3 caracteres")
     .max(100, "El nombre no puede superar 100 caracteres")
-    .regex(/^[a-zA-Z0-9-]+$/, "Solo se permiten letras, números y guiones");
+    .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, "El nombre solo permite letras, números, puntos, guiones y guiones bajos; debe comenzar con una letra o un número.");
 
 
 //=====================================================================================================
