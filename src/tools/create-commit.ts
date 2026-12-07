@@ -7,20 +7,14 @@ import {
     type CreateCommitOutput,
 } from "../schemas/schemas.js"
 
-import { AppError, createToolHandler } from "../errors/index.js"
+import { createToolHandler } from "../errors/index.js";
+import { createCommit } from "../github/operations.js";
+
 
 
 // HANDLER
-async function createCommitHandler(
-    _input: CreateCommitInput
-): Promise<CreateCommitOutput> {
-    throw new AppError(
-        "NOT_IMPLEMENTED",
-        "La creación de commit estará disponible en la integración con GitHub API.",
-        {
-            hint: "La operación permitirá crear archivos nuevos o modificar archivos existentes."
-        }
-    );
+async function createCommitHandler(input: CreateCommitInput): Promise<CreateCommitOutput> {
+    return createCommit(input);
 }
 
 
@@ -30,7 +24,7 @@ export const createCommitTool = {
 
     name: "create_commit",
     title: "Crear commit",
-    description: 
+    description:
         "Crea un archivo nuevo o modifica uno existente en un repositorio de GitHub mediante un commit. Requiere propietario, repositorio, ruta relativa, contenido del archivo y mensaje del commit, la rama es opcional. Utiliza esta herramienta cuando el usuario solicite agregar o actualizar archivos.",
 
     input_schema: CreateCommitInputJsonSchema,
