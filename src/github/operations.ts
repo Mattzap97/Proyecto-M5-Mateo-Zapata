@@ -19,12 +19,14 @@ import type{
     ListIssuesInput,
     ListIssuesOutput
 } from "../schemas/schemas.js";
-import { TypeOf } from "zod/v3";
+
 
 
 //============================ GITHUB RESPONSE TYPES ================================
 
-type GitHubRepository = Awaited<ReturnType<typeof octokit.rest.repos.createForAuthenticatedUser>>["data"];
+type GitHubRepository =
+    | Awaited<ReturnType<typeof octokit.rest.repos.createForAuthenticatedUser>>["data"]
+    | Awaited<ReturnType<typeof octokit.rest.repos.listForAuthenticatedUser>>["data"][number];
 
 type GitHubIssue = Awaited<ReturnType<typeof octokit.rest.issues.create>>["data"];
 
@@ -43,7 +45,7 @@ function mapRepository( repository: GitHubRepository): CreateRepositoryOutput["d
         isPrivate: repository.private,
         htmlUrl: repository.html_url,
         defaultBranch: repository.default_branch,
-        updatedAt: repository.updated_at
+        updatedAt: repository.updated_at ?? repository.created_at ?? new Date(0).toISOString()
     };
 
 }
@@ -137,5 +139,43 @@ export async function createIssue( input: CreateIssueInput): Promise<CreateIssue
         }
 
     );
-    
+
+}
+
+
+// 3. LIST REPOSITORIES
+export function listRepositories( _input: ListRepositoriesInput ): Promise<ListRepositoriesOutput> {
+
+    return withGitHubErrorHandling(
+        "list_repositories",
+        async () => {
+
+            //Pagination: obtiene todas las páginas disponibles
+            const repositories = await octokit.paginate(
+                octokit.rest.repos.listForAuthenticatedUser,
+                {
+                    per_page: 100,
+                    sort: "updated",
+                    direction: "desc"
+                }
+            );
+
+            const mappedRepositories = repositories.map(mapRepository);
+
+            return {
+                ok: true,
+                data: mappedRepositories,
+                meta: {
+                    total: mappedRepositories.length
+                },
+                warnings: []
+            };
+        },
+
+        {
+            retrySafe: true
+        }
+
+    );
+
 }
