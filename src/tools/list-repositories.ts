@@ -7,17 +7,13 @@ import {
     type ListRepositoriesOutput
 } from "../schemas/schemas.js"
 
-import { AppError, createToolHandler } from "../errors/index.js"
+import { createToolHandler } from "../errors/index.js"
+import { listRepositories } from "../github/operations.js";
 
 
 // HANDLER
-async function listRepositoriesHandler(
-    _input: ListRepositoriesInput
-): Promise<ListRepositoriesOutput> {
-    throw new AppError(
-        "NOT_IMPLEMENTED",
-        "El listado de repositorios estará disponible en la integración con GitHub API."
-    );
+async function listRepositoriesHandler( input: ListRepositoriesInput): Promise<ListRepositoriesOutput> {
+    return listRepositories(input)
 };
 
 
