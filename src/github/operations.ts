@@ -103,5 +103,39 @@ export async function createRepository( input: CreateRepositoryInput): Promise<C
         }
 
     );
+
+}
+
+
+// 2. CREATE ISSUE
+export async function createIssue( input: CreateIssueInput): Promise<CreateIssueOutput> {
+
+    return withGitHubErrorHandling(
+        "create_issue",
+        async () => {
+
+            const { data } =
+                await octokit.rest.issues.create({
+                    owner: input.owner,
+                    repo: input.repo,
+                    title: input.title,
+                    body: input.body
+                });
+
+                return {
+                    ok: true,
+                    data: mapIssue(data),
+                    meta: {
+                        createdAt: data.created_at
+                    },
+                    warnings: []
+                };
+        },
+
+        {
+            retrySafe: false
+        }
+
+    );
     
 }
