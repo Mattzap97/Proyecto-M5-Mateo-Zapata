@@ -58,8 +58,8 @@ function mapIssue ( issue: GitHubIssue ): CreateIssueOutput["data"] {
         id: issue.id,
         number: issue.number,
         title: issue.title,
-        body: issue.body,
-        state: issue.state,
+        body: issue.body ?? null,
+        state: issue.state === "closed" ? "closed" : "open",
         htmlUrl: issue.html_url,
         author: issue.user?.login ?? "unknown",
         createdAt: issue.created_at,
@@ -274,6 +274,13 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
                     ...(existingSha ? { sha: existingSha } : {})   //GitHub exige el SHA para actualizar un archivo que ya existe
                 });
 
+            if (!result.commit.sha || !result.commit.html_url) {
+                throw new AppError(
+                    "GITHUB_API_ERROR",
+                    "GitHub no devolvió el SHA o la URL del commit creado."
+                );
+            }
+
             return {
                 ok: true,
                 data: {
@@ -281,6 +288,7 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
                     path: input.path,
                     branch,
                     commitSha: result.commit.sha,
+                    message: result.commit.message ?? input.message,
                     commitUrl: result.commit.html_url
                 },
                 meta: {
@@ -300,3 +308,42 @@ export async function createCommit( input: CreateCommitInput ): Promise<CreateCo
 
 
 // 5. LIST ISSUES
+
+export async function listIssues( input: ListIssuesInput): Promise<ListIssuesOutput> {
+
+    return withGitHubErrorHandling(
+        "list_issues",
+        async () => {
+
+            const perPage = input.perPage ?? 30;
+
+            const { data } =
+                await octokit.rest.issues.listForRepo({
+                    owner: input.owner,
+                    repo: input.repo,
+                    state: "open",
+                    per_page: perPage
+                });
+
+            const issues = data
+                .filter((issue) => !issue.pull_request)  //GitHub incluye pull requests en la respuesta de este endpoint. Solo se conservan issues
+                .map(mapIssue);
+
+            return {
+                ok: true,
+                data: issues,
+                meta: {
+                    total: issues.length,
+                    perPage
+                },
+                warnings: []
+            };
+        },
+
+        {
+            retrySafe: true
+        }
+
+    );
+
+}
