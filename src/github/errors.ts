@@ -44,5 +44,27 @@ export function getGitHubStatus(error:unknown): number | undefined {
 
     const details = getErrorDetails(error);
     return details?.status ?? details?.response?.status;
-    
+
 }
+
+
+
+//================================= ERRORES DE NETWORK =====================================
+
+function isNetworkError(error: unknown): boolean{
+
+    const details = getErrorDetails(error);
+
+    const networkCodes = [
+        "ECONNRESET",
+        "ECONNREFUSED",
+        "ENOTFOUND",
+        "ETIMEOUT",
+        "EAI_AGAIN",
+        "UND_ERR_CONNECT_TIMEOUT",
+        "UND_ERR_SOCKET"
+    ];
+
+    return details?.code !== undefined && networkCodes.includes(details.code);
+    
+}      
