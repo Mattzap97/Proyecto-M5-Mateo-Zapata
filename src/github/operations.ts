@@ -179,3 +179,124 @@ export function listRepositories( _input: ListRepositoriesInput ): Promise<ListR
     );
 
 }
+
+
+// 4. CREATE COMMIT
+export async function createCommit( input: CreateCommitInput ): Promise<CreateCommitOutput> {
+
+    return withGitHubErrorHandling(
+        "create_commit",
+        async () => {
+
+            //consultar el repositorio
+            const { data: repository } =
+                await octokit.rest.repos.get({
+                    owner: input.owner,
+                    repo: input.repo
+                });
+
+            //resolver la rama
+            const branch = input.branch ?? repository.default_branch;
+
+            if(!branch) {
+                throw new AppError(
+                    "GITHUB_API_ERROR",
+                    "El repositorio todavía no tiene una rama predeterminada",
+                    {
+                        hint: "Inicializa el repositorio antes de crear el commit."
+                    }
+                );
+            }
+
+            //verificar que la rama exista
+            await octokit.rest.repos.getBranch({
+                owner: input.owner,
+                repo: input.repo,
+                branch
+            });
+
+            //comprobar si el archivo ya existe
+            let existingSha: string | undefined;
+
+            try {
+                
+                const { data: currentFile} =
+                    await octokit.rest.repos.getContent({
+                        owner: input.owner,
+                        repo: input.repo,
+                        path: input.path,
+                        ref: branch
+                    });
+
+                if(Array.isArray(currentFile)) {
+                    throw new AppError(
+                        "VALIDATION_ERROR",
+                        "La ruta indicada corresponde a un directorio.",
+                        {
+                            hint: "Indica la ruta de un archivo, incluyendo su nombre."
+                        }
+                    );
+                }
+
+                if(currentFile.type !== "file") {
+                    throw new AppError(
+                        "VALIDATION_ERROR",
+                        "La ruta indicada no corresponde a un archivo regular."
+                    );
+                }
+
+                existingSha = currentFile.sha;
+
+            } catch (error: unknown) {
+
+                //solo un 404 al consultar el archivo se interpreta como que todavía no existe
+                if(getGitHubStatus(error) !== 404) {
+                    throw error;
+                }
+                
+            }
+
+            //codificar el contenido en Base64
+            const encodedContent = Buffer
+                .from(input.content, "utf8")
+                .toString("base64");
+            
+            //crear el archivo o actualizarlo
+            const { data: result } =
+                await octokit.rest.repos. createOrUpdateFileContents({
+                    owner: input.owner,
+                    repo: input.repo,
+                    path: input.path,
+                    message: input.message,
+                    content: encodedContent,
+                    branch,
+
+                    ...(existingSha ? { sha: existingSha } : {})   //GitHub exige el SHA para actualizar un archivo que ya existe
+                });
+
+            return {
+                ok: true,
+                data: {
+                    repository: `${input.owner}/${input.repo}`,
+                    path: input.path,
+                    branch,
+                    commitSha: result.commit.sha,
+                    commitUrl: result.commit.html_url
+                },
+                meta: {
+                    operation: existingSha ? "updated" : "created"
+                },
+                warnings: []
+            };
+        },
+
+        {
+            retrySafe: false    //no repetir automáticamente una operación de escritura
+        }
+
+    );
+
+}
+
+
+// 5. LIST ISSUES
