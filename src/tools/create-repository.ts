@@ -13,7 +13,6 @@ import { createRepository } from "../github/operations.js";
 
 // HANDLER
 async function createRepositoryHandler( input: CreateRepositoryInput ): Promise<CreateRepositoryOutput> {
-
     return createRepository(input)
 }
 

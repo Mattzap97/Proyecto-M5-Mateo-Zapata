@@ -7,20 +7,14 @@ import{
     type CreateIssueOutput
 } from "../schemas/schemas.js"
 
-import { AppError, createToolHandler } from "../errors/index.js"
+import { createToolHandler } from "../errors/index.js"
+
+import { createIssue } from "../github/operations.js";
 
 
 //HANDLER
-async function createIssueHandler(
-    _input: CreateIssueInput
-): Promise<CreateIssueOutput> {
-    throw new AppError(
-        "NOT_IMPLEMENTED",
-        "La creación de issues estará disponible en la integración con GitHub API.",
-        {
-            hint: "Verifica el propietario y el repositorio antes de ejecutar esta operación."
-        }
-    );
+async function createIssueHandler( input: CreateIssueInput): Promise<CreateIssueOutput> {
+    return createIssue(input)
 }
 
 
