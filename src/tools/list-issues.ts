@@ -7,20 +7,13 @@ import {
     type ListIssuesOutput
 } from "../schemas/schemas.js"
 
-import { AppError, createToolHandler } from "../errors/index.js"
+import { createToolHandler } from "../errors/index.js";
+import { listIssues } from "../github/operations.js";
 
 
 //HANDLER
-async function listIssuesHandler(
-    _input: ListIssuesInput
-): Promise<ListIssuesOutput> {
-    throw new AppError(
-        "NOT_IMPLEMENTED",
-        "La consulta de issues estará disponible en la integración de GitHub API.",
-        {
-            hint: "Verifica el propietario y nombre del repositorio."
-        }
-    );
+async function listIssuesHandler(input: ListIssuesInput): Promise<ListIssuesOutput> {
+    return listIssues(input);
 }
 
 
