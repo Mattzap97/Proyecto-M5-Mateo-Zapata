@@ -19,4 +19,11 @@ import type{
     ListIssuesInput,
     ListIssuesOutput
 } from "../schemas/schemas.js";
+import { TypeOf } from "zod/v3";
 
+
+//============================ GITHUB RESPONSE TYPES ================================
+
+type GitHubRepository = Awaited<ReturnType<typeof octokit.rest.repos.createForAuthenticatedUser>>["data"];
+
+type GitHubIssue = Awaited<ReturnType<typeof octokit.rest.issues.create>>["data"];
