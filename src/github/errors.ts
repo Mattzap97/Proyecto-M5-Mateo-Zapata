@@ -80,8 +80,10 @@ function isTransientError(error: unknown): boolean {
 
     const status = getGitHubStatus(error);
 
-    return(
-        (status !== undefined && status >= 500) || isNetworkError(error)
+    return (
+        isRateLimitError(error) ||
+        (status !== undefined && status >= 500) ||
+        isNetworkError(error)
     );
 
 }
@@ -260,8 +262,25 @@ export async function withGitHubErrorHandling<T>(
                 shouldRetry: (error) => {
                     return retrySafe && isTransientError(error);
 
+                },
+
+                //Gestión centralizada del tiempo de espera
+                getDelayMs: (error, attempt) => {
+
+                    const rateLimitDelay = getGitHubRetryDelay(error);
+
+                    if(rateLimitDelay !== undefined) {
+                        return rateLimitDelay;
+                    }
+
+                    return Math.min(
+                        500 * Math.pow(2, attempt - 1),
+                        8000
+                    );
                 }
+
             }
+            
         )
 
     } catch (error: unknown) {
@@ -277,4 +296,67 @@ export async function withGitHubErrorHandling<T>(
         throw appError;
 
     }
+}
+
+
+/*=============================================================================================================================================
+                FUNCIONES QUE PERMITEN A ESTE ARCHIVO DECIDIR TIEMPO DE ESPERA CUANDO GITHUB IMPONGA UN LÍMITE
+================================================================================================================================================*/
+
+function isRateLimitError(error: unknown): boolean {
+
+    const details = getErrorDetails(error);
+    const status = getGitHubStatus(error);
+    const headers = details?.response?.headers ?? {};
+
+    const remaining = String(
+        headers["x-ratelimit-remaining"] ?? ""
+    );
+
+    const message = details?.message?.toLowerCase() ?? "";
+
+    return(
+        status === 429 ||
+        (
+            status === 403 &&
+            (
+                remaining === "0" ||
+                headers["retry-after"] !== undefined ||
+                message.includes("rate limit")
+            )
+        )
+    );
+
+}
+
+
+function getGitHubRetryDelay( error: unknown): number | undefined {
+
+    const headers = getErrorDetails(error)?.response?.headers ?? {};
+
+    const retryAfter = headers["retry-after"];
+
+    if(retryAfter !== undefined) {
+        
+        const seconds = Number(retryAfter);
+
+        if(Number.isFinite(seconds)) {
+            return Math.max(0, seconds * 1000);
+        }
+
+        const date = Date.parse(String(retryAfter));
+
+        if(Number.isNaN(date)) {
+            return Math.max(0, date - Date.now());
+        }
+    }
+
+    const reset = Number(headers["x-ratelimit-reset"]);
+
+    if(Number.isFinite(reset) && reset > 0) {
+        return Math.max(0, reset * 1000 - Date.now()) + 1000;
+    }
+
+    return undefined;
+
 }
