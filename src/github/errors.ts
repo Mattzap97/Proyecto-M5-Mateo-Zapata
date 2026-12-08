@@ -2,6 +2,8 @@
                 GITHUB ERRORS: WRAPPER ENCARGADO DE LA CLASIFICACIÓN DE ERRORES Y RETRY EXPONENCIAL CENTRALIZADO
 ==============================================================================================================================================*/
 import { AppError } from "../errors/index.js";
+import { withRetry } from "../utils/retry.js";
+import { logger } from "../utils/logging.js";
 
 //================================= TIPOS =====================================
 
@@ -232,6 +234,8 @@ export function normalizeGitHubError(error: unknown): AppError {
 
 //======================== EXPONENTIAL BACKOFF + ERROR HANDLING ================================
 
+
+//Ejecuta operaciones de GitHub con errores normalizados y reintentos controlados
 export async function withGitHubErrorHandling<T>(
     operationName: string,
     operation: () => Promise<T>,
@@ -240,47 +244,37 @@ export async function withGitHubErrorHandling<T>(
 
     const retrySafe = options.retrySafe ?? false;
 
-    const maxAttempts = retrySafe ? options.maxAttempts ?? 3 : 1;
+    try {
+        
+        return await withRetry(
+            operation,
+            {
+                maxAttempts: retrySafe
+                    ? options.maxAttempts ?? 3
+                    : 1,
 
-    const baseDelayMs = options.baseDelayMs ?? 500;
+                baseDelayMs: options.baseDelayMs ?? 500,
 
-    let attempt = 0;
+                maxDelayMs: 8000,
 
-    while(true) {
-        attempt++;
+                shouldRetry: (error) => {
+                    return retrySafe && isTransientError(error);
 
-        try {
-            return await operation();
-
-        } catch (error: unknown) {
-
-            if(
-                !retrySafe ||
-                !isTransientError ||
-                attempt >= maxAttempts
-            ) {
-                const appError = normalizeGitHubError(error);
-
-                console.error(
-                    `[GitHub][${operationName}] ${appError.code}`
-                );
-
-                throw appError;
+                }
             }
+        )
 
-            const delay =  baseDelayMs * 2 ** (attempt - 1);
+    } catch (error: unknown) {
 
-            console.error(
-                `[GitHub][${operationName}] Error transitorio. ` +
-                `Reintento ${attempt}/${maxAttempts - 1} en ${delay} ms.`
-            );
+        const appError = normalizeGitHubError(error);
 
-            await new Promise<void>((resolve) => {
-                setTimeout(resolve, delay);
-            });
-
-        }
+        logger.error(
+            `Error en operación GitHub: ${operationName}`,
+            { operation: operationName },
+            { code: appError.code }
+        );
+        
+        throw appError;
 
     }
-    
 }
