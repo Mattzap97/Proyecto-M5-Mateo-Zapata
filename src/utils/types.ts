@@ -24,6 +24,11 @@ export interface RetryOptions {
         error: unknown,
         attempt: number
     ) => boolean | Promise<boolean>;
+
+    getDelayMs?: (
+        error: unknown,
+        attempt: number,
+    ) => number | undefined;
 }
 
 
