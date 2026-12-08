@@ -16,7 +16,7 @@ const GithubOctokit = Octokit.plugin(throttling);
 export const octokit = new GithubOctokit({
     
     auth: env.GITHUB_TOKEN,
-    userAgent: "m5b-mcp-server/0.2.0",
+    userAgent: "github-mcp-server/1.0.0",
 
     throttle: {
 

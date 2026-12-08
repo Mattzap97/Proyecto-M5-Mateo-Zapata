@@ -11,8 +11,8 @@ import { registerGithubTools } from "../tools/index.js";
 export function createMcpServer(): McpServer {
 
     const server = new McpServer({
-        name: "m5b_mcp_server",
-        version: "0.2.0"
+        name: "github_mcp_server",
+        version: "1.0.0"
     });
 
     registerGithubTools(server);
