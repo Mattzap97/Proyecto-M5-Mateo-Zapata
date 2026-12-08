@@ -58,3 +58,39 @@ vi.mock("../src/github/client.js", () => ({
 beforeEach(() => {
     vi.clearAllMocks();
 })
+
+
+
+//=================================== CREATE REPOSITORY ========================================
+
+describe("createRepository", () => {
+
+    it("Debe crear un repositorio correctamente", async () => {
+
+        mocks.createRepository.mockResolvedValue({
+            data: {
+                id: 1,
+                name: "mi-repositorio",
+                full_name: "Mateo Zapata/mi-repositorio",
+                description: "Proyecto de prueba",
+                private: false,
+                html_url: "https://github.com/Mateo-Zapata/mi-repositorio",
+                default_branch: "main",
+                updated_at: "2026-12-08T10:00:00Z",
+                created_at: "2026-12-08T10:00:00Z"
+            }
+
+        });
+
+        const result = await createRepository({
+            name: "mi-repositorio",
+            description: "Proyecto de prueba"
+        });
+
+        expect(result.ok).toBe(true);
+        expect(result.data.name).toBe("mi-repositorio");
+        expect(mocks.createRepository).toHaveBeenCalledOnce();
+
+    });
+
+});
