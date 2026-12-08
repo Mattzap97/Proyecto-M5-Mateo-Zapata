@@ -1,6 +1,7 @@
 
 import { createMcpServer } from "./utils/server";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { logger } from "./utils/logging.js";
 
 
 
@@ -15,7 +16,7 @@ async function main(): Promise<void> {
     await server.connect(transport);
 
 
-    console.error("[MCP] servidor iniciado correctamente mediante STDIO");
+    logger.info("Servidor MCP iniciado correctamente mediante STDIO");
 
 }
 
@@ -23,7 +24,11 @@ async function main(): Promise<void> {
 //EJECUCIÓN DEL MCP SERVER
 main().catch((error: unknown) => {
 
-    console.error("[MCP] Error fatal al iniciar el servidor:", error);
+    logger.error(
+        "Error fatal al iniciar el servidor",
+        { operation: "server-startup" },
+        error
+    )
 
     process.exit(1);
 })
