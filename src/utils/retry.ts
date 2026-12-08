@@ -13,10 +13,10 @@ function sleep(ms: number): Promise<void> {
 
 
 // Ejecuta una operación con reintentos controlados
-export async function withRetry<T> (
+export async function withRetry<T>(
     operation: AsyncOperation<T>,
     options: RetryOptions = {}
-): Promise<T> { 
+): Promise<T> {
 
     const {
         maxAttempts = 3,
@@ -25,7 +25,7 @@ export async function withRetry<T> (
         shouldRetry = () => false
     } = options;
 
-    if(
+    if (
         !Number.isInteger(maxAttempts) ||
         maxAttempts < 1 ||
         baseDelayMs < 0 ||
@@ -46,7 +46,7 @@ export async function withRetry<T> (
         } catch (error) {
 
             //No quedan intentos disponibles
-            if(attempt >= maxAttempts) {
+            if (attempt >= maxAttempts) {
                 throw error;
 
             }
@@ -56,13 +56,15 @@ export async function withRetry<T> (
                 error,
                 attempt
             );
-            
-            if(!retryAllowed) {
+
+            if (!retryAllowed) {
                 throw error
             }
 
-            //Calcular espera exponencial
-            const delay = Math.min(
+            // Calcular espera exponencial con posibilidad de retraso personalizado
+            const customDelay = options.getDelayMs?.(error, attempt);
+
+            const delay = customDelay ?? Math.min(
                 baseDelayMs * Math.pow(2, attempt - 1),
                 maxDelayMs
             );
