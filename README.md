@@ -130,8 +130,8 @@ proyecto-m5-mateo-zapata/
 **1. Clonar el repositorio:**
 
 ```bash
-git clone https://github.com/USUARIO/REPOSITORIO.git
-cd REPOSITORIO
+git clone https://github.com/Mattzap97/Proyecto-M5-Mateo-Zapata.git
+cd Proyecto-M5-Mateo-Zapata
 ```
 
 **2. Instalar dependencias:**
