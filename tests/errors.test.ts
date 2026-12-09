@@ -1,0 +1,34 @@
+/*========================================================================================================================================================================
+                                        TESTS DE TRANSFORMACIÓN DE ERRORES
+==========================================================================================================================================================================*/
+import { describe, it, expect } from "vitest";
+import { z } from "zod";
+import { AppError, toErrorOutput } from "../src/errors";
+
+
+//=============================== TEST PARA APP ERROR =======================================
+
+describe("AppError", () => {
+
+    it("Debe conservar el código y el mensaje de error personalizado", () => {
+
+        const error = new AppError(
+            "NOT_FOUND",
+            "El repositorio no fue encontrado",
+            {
+                hint: "Comprueba el propietario y el repositorio"
+            }
+        );
+
+        const result = toErrorOutput(error);
+
+
+        expect(result.ok).toBe(false);
+        expect(result.error.code).toBe("NOT_FOUND");
+        expect(result.error.message).toBe("El repositorio no fue encontrado");
+        expect(result.error.hint).toBe("Comprueba el propietario y el repositorio");
+
+
+    });
+
+});
