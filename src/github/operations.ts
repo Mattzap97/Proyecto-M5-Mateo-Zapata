@@ -221,11 +221,12 @@ export async function createCommit(input: CreateCommitInput): Promise<CreateComm
                 repo: input.repo,
                 branch
             });
-            
+
         }
 
-            //comprobar si el archivo ya existe
-            let existingSha: string | undefined;
+        //comprobar si el archivo ya existe
+        let existingSha: string | undefined;
+        if(!isEmptyRepository) {
 
             try {
 
@@ -265,6 +266,9 @@ export async function createCommit(input: CreateCommitInput): Promise<CreateComm
 
             }
 
+        }
+
+        
             //codificar el contenido en Base64
             const encodedContent = Buffer
                 .from(input.content, "utf8")

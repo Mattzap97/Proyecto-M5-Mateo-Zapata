@@ -176,7 +176,10 @@ describe("createCommit", () => {
     it("Debe crear un commit cuando el archivo no existe", async () => {
 
         mocks.getRepository.mockResolvedValue({
-            data: { default_branch: "main" }
+            data: {
+                default_branch: null,
+                size: 0
+            }
         });
 
         mocks.getBranch.mockResolvedValue({
@@ -192,26 +195,30 @@ describe("createCommit", () => {
         mocks.createOrUpdateFile.mockResolvedValue({
             data: {
                 commit: {
-                    sha: "abc123",
-                    html_url: "https://github.com/Mateo-Zapata/mi-repositorio/commit/abc123",
-                    message: "feat: primer commit"
+                    sha: "initial123",
+                    html_url: "https://github.com/Mateo-Zapata/mi-repositorio/commit/initial123",
+                    message: "feat: primer archivo"
                 }
             }
 
         });
 
         const result = await createCommit({
-            owner: "Mateo-Zapata",
+            owner: "Mattzap97",
             repo: "mi-repositorio",
-            path: "src/index.ts",
-            message: "feat: primer commit",
-            content: "console.log('Hola mundo')",
+            path: "README.md",
+            message: "feat: primer archivo",
+            content: "# Mi repositorio",
             branch: "main"
         });
 
         expect(result.ok).toBe(true);
-        expect(result.data.commitSha).toBe("abc123");
+        expect(result.data.branch).toBe("main");
         expect(result.meta.operation).toBe("created");
+
+        expect(mocks.getBranch).not.toHaveBeenCalled();
+        expect(mocks.getContent).not.toHaveBeenCalled();
+
         expect(mocks.createOrUpdateFile).toHaveBeenCalledOnce();
 
     });
