@@ -69,8 +69,6 @@ flowchart TD
 
 ## 4. 📂 Estructura del proyecto
 
-<div align="center">
-
 ```text
 proyecto-m5-mateo-zapata/
 │
@@ -121,7 +119,6 @@ proyecto-m5-mateo-zapata/
 ├── vitest.config.ts
 └── README.md
 ```
-</div>
 
 
 ## 5.✋🏻 Requisitos e instalación
