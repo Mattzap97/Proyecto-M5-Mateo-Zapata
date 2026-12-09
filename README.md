@@ -339,7 +339,7 @@ npm run inspector
 
 ## 11. Licencia
 
-Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo `LICENSE` incluido en la raíz del repositorio para conocer sus condiciones de uso, modificación y distribución.
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [`LICENSE`](./LICENSE) incluido en la raíz del repositorio para conocer sus condiciones de uso, modificación y distribución.
 
 ## 12. © Autor
 
