@@ -176,7 +176,7 @@ describe("createCommit", () => {
     it("Debe crear un commit cuando el archivo no existe", async () => {
 
         mocks.getRepository.mockResolvedValue({
-            data: { defaul_branch: "main" }
+            data: { default_branch: "main" }
         });
 
         mocks.getBranch.mockResolvedValue({
@@ -184,8 +184,9 @@ describe("createCommit", () => {
         });
 
         //simulación que el archivo todavía no existe
-        mocks.getContent.mockResolvedValue({
-            status: 404
+        mocks.getContent.mockRejectedValue({
+            status: 404,
+            message: "Not found"
         });
 
         mocks.createOrUpdateFile.mockResolvedValue({
@@ -204,7 +205,8 @@ describe("createCommit", () => {
             repo: "mi-repositorio",
             path: "src/index.ts",
             message: "feat: primer commit",
-            content: "console.log('Hola mundo')"
+            content: "console.log('Hola mundo')",
+            branch: "main"
         });
 
         expect(result.ok).toBe(true);
