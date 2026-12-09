@@ -131,26 +131,35 @@ proyecto-m5-mateo-zapata/
 - Antigravity IDE.
 - GitHub Personal Access Token.
 
+
+
 ### Instalación
 
 **1. Clonar el repositorio:**
 
 ```bash
 git clone https://github.com/Mattzap97/Proyecto-M5-Mateo-Zapata.git
+```
+
+**2. Acceder a la carpeta del proyecto:**
+
+```bash
 cd Proyecto-M5-Mateo-Zapata
 ```
 
-**2. Instalar dependencias:**
+**3. Instalar las dependencias:**
 
 ```bash
 npm install
 ```
 
-**3. Compilar el proyecto:**
+**4. Compilar el proyecto:**
 
 ```bash
 npm run build
 ```
+
+
 
 ## 6. ⚙ Configuración de GitHub
 
