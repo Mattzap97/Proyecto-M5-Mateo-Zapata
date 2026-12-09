@@ -37,16 +37,44 @@ export class AppError extends Error {
 
 //========================================= ERROR NORMALIZATION ======================================
 
+
+function getHttpStatus(error: unknown): number | undefined {
+
+    if (typeof error !== "object" || error === null) {
+        return undefined;
+    }
+
+    const value = error as Record<string, unknown>;
+
+    if (typeof value.status === "number") {
+        return value.status;
+    }
+
+    if (
+        typeof value.response === "object" &&
+        value.response !== null
+    ) {
+        const response = value.response as Record<string, unknown>;
+
+        if (typeof response.status === "number") {
+            return response.status;
+        }
+    }
+
+    return undefined;
+}
+
+
 export function toErrorOutput(error: unknown): ErrorOutput {
 
-    if(error instanceof AppError) {
+    if (error instanceof AppError) {
 
         return ErrorOutputSchema.parse({
             ok: false,
             error: {
                 code: error.code,
                 message: error.message,
-                ...(error.details ? { details: error.details} : {}),
+                ...(error.details ? { details: error.details } : {}),
                 ...(error.hint ? { hint: error.hint } : {})
             }
 
@@ -54,14 +82,14 @@ export function toErrorOutput(error: unknown): ErrorOutput {
 
     }
 
-    if(error instanceof z.ZodError) {
+    if (error instanceof z.ZodError) {
 
-        return ErrorOutputSchema.parse ({
+        return ErrorOutputSchema.parse({
             ok: false,
             error: {
                 code: "VALIDATION_ERROR",
                 message: "Los datos de entrada no cumplen con el contrato.",
-                details: error.issues.map( issue => ({
+                details: error.issues.map(issue => ({
                     path: issue.path.map(String).join(".") || "(raíz)",
                     message: issue.message
                 })),
@@ -71,15 +99,31 @@ export function toErrorOutput(error: unknown): ErrorOutput {
 
         });
 
-    } 
+    }
+
+    //Error HTTP 404
+    const status = getHttpStatus(error);
+
+    if (status === 404) {
+        return ErrorOutputSchema.parse({
+            ok: false,
+            error: {
+                code: "NOT_FOUND",
+                message: "El recurso solicitado no fue encontrado",
+                hint: "Comprueba el propietario y nombre del repositorio"
+            }
+
+        });
+    }
 
     logger.error("Error interno no clasificado", undefined, error);
 
     return ErrorOutputSchema.parse({
+        ok: false,
         error: {
-            code:"INTERNAL_ERROR",
+            code: "INTERNAL_ERROR",
             message: "Ocurrió un error inesperado durante la operación.",
-            hint: "Revisa los registros del servidor."
+            hint: "Revisa los registros del servidor para investigar el problema."
         }
 
     });
@@ -89,14 +133,14 @@ export function toErrorOutput(error: unknown): ErrorOutput {
 
 //=================================== COMMON TOOL HANDLER ===========================================
 
-export function createToolHandler<TInput, TOutput extends Record<string, unknown>> (
+export function createToolHandler<TInput, TOutput extends Record<string, unknown>>(
     toolName: string,
     action: (input: TInput) => Promise<TOutput>
-):  (input: TInput) => Promise<CallToolResult> {
+): (input: TInput) => Promise<CallToolResult> {
 
-    return async(input: TInput): Promise<CallToolResult> => {
-        
-        try{
+    return async (input: TInput): Promise<CallToolResult> => {
+
+        try {
             const output = await action(input)
 
             return {
@@ -107,7 +151,7 @@ export function createToolHandler<TInput, TOutput extends Record<string, unknown
                     }
                 ],
 
-                structuredContent: {...output}
+                structuredContent: { ...output }
             };
 
         } catch (error: unknown) {

@@ -283,7 +283,7 @@ export const ErrorOutputSchema = z.object({
         message: z.string(),
 
         details: z.array(z.object({
-            path: z.string,
+            path: z.string(),
             message: z.string()
         }).strict()
         ).optional(),
