@@ -54,3 +54,33 @@ describe("GitHub Error", () => {
     });
 
 });
+
+
+
+//=============================== TEST PARA VALIDACIÓN ZOD ======================================
+
+describe("Zod Validation Error", () => {
+
+    it("Debe transformar errores de validación en detalles comprensibles", () => {
+
+        const validation = z.object({
+            name: z.string()
+        }).safeParse({
+            name: 123
+        });
+
+        if (validation.success) {
+            throw new Error("Se esperaba un valor de validación");
+        }
+
+
+        const result = toErrorOutput(validation.error);
+
+        expect(result.ok).toBe(false);
+        expect(result.error.code).toBe("VALIDATION_ERROR");
+        expect(result.error.details?.[0].path).toBe("name");
+
+    });
+
+
+});
