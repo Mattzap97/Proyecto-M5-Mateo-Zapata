@@ -131,3 +131,39 @@ describe("createIssue", () => {
     });
 
 });
+
+
+
+//========================================= LIST REPOSITORIES ==============================================
+
+describe("listRepositories", () => {
+
+    it("Debe devolver los repositorios del usuario", async () => {
+
+        mocks.paginate.mockResolvedValue([
+            {
+                id: 1,
+                name: "mi-repositorio",
+                full_name: "Mateo Zapata/mi-repositorio",
+                description: "Proyecto de prueba",
+                private: false,
+                html_url: "https://github.com/Mateo-Zapata/mi-repositorio",
+                default_branch: "main",
+                updated_at: "2026-12-08T10:00:00Z",
+                created_at: "2026-12-08T10:00:00Z"
+                
+            }
+
+        ]);
+
+        const result = await listRepositories({});
+
+        
+
+        expect(result.ok).toBe(true);
+        expect(result.meta.total).toBe(1);
+        expect(result.data[0].name).toBe("mi-repositorio");
+
+    });
+
+});
