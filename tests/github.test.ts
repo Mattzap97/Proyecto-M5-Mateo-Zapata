@@ -158,11 +158,59 @@ describe("listRepositories", () => {
 
         const result = await listRepositories({});
 
-        
+
 
         expect(result.ok).toBe(true);
         expect(result.meta.total).toBe(1);
         expect(result.data[0].name).toBe("mi-repositorio");
+
+    });
+
+});
+
+
+//============================ CREATE COMMIT ====================================
+
+describe("createCommit", () => {
+
+    it("Debe crear un commit cuando el archivo no existe", async () => {
+
+        mocks.getRepository.mockResolvedValue({
+            data: { defaul_branch: "main" }
+        });
+
+        mocks.getBranch.mockResolvedValue({
+            data: {}
+        });
+
+        //simulación que el archivo todavía no existe
+        mocks.getContent.mockResolvedValue({
+            status: 404
+        });
+
+        mocks.createOrUpdateFile.mockResolvedValue({
+            data: {
+                commit: {
+                    sha: "abc123",
+                    html_url: "https://github.com/Mateo-Zapata/mi-repositorio/commit/abc123",
+                    message: "feat: primer commit"
+                }
+            }
+
+        });
+
+        const result = await createCommit({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            path: "src/index.ts",
+            message: "feat: primer commit",
+            content: "console.log('Hola mundo')"
+        });
+
+        expect(result.ok).toBe(true);
+        expect(result.data.commitSha).toBe("abc123");
+        expect(result.meta.operation).toBe("created");
+        expect(mocks.createOrUpdateFile).toHaveBeenCalledOnce();
 
     });
 
