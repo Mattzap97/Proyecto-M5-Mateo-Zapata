@@ -32,3 +32,25 @@ describe("AppError", () => {
     });
 
 });
+
+
+
+//=================================== TEST PARA ERROR 404 =============================================
+
+describe("GitHub Error", () => {
+
+    it("Debe transformar un error 404 en un mensaje comprensible", () => {
+
+        const result = toErrorOutput({
+            status: 404,
+            message: "Not found"
+        });
+
+
+        expect(result.ok).toBe(false);
+        expect(result.error.code).toBe("NOT_FOUND");
+        expect(result.error.message).toBe("El recurso solicitado no fue encontrado")
+
+    });
+
+});
