@@ -94,3 +94,40 @@ describe("createRepository", () => {
     });
 
 });
+
+
+//================================ CREATE ISSUE =====================================
+
+describe("createIssue", () => {
+
+    it("Debe crear un issue correctamente", async () => {
+
+        mocks.createIssue.mockResolvedValue({
+            data: {
+                id: 10,
+                number: 1,
+                title: "Error en login",
+                body: "Descripción del problema",
+                state: "open",
+                html_url: "https://github.com/Mateo-Zapata/mi-repositorio/issues/1",
+                user: { login: "Mateo-Zapata" },
+                created_at: "2026-12-08T10:00:00Z",
+                labels: [{ name: "bug" }]
+            }
+
+        });
+
+        const result = await createIssue({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            title: "Error en login",
+            body: "Descripción del problema"
+        });
+
+        expect(result.ok).toBe(true);
+        expect(result.data.title).toBe("Error en login");
+        expect(mocks.createIssue).toHaveBeenCalledOnce();
+
+    });
+
+});
