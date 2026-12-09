@@ -213,12 +213,16 @@ export async function createCommit(input: CreateCommitInput): Promise<CreateComm
                 );
             }
 
-            //verificar que la rama exista
+            //verificar que la rama exista únicamente si el repositorio ya tiene contenido
+        if(!isEmptyRepository){ 
+
             await octokit.rest.repos.getBranch({
                 owner: input.owner,
                 repo: input.repo,
                 branch
             });
+            
+        }
 
             //comprobar si el archivo ya existe
             let existingSha: string | undefined;
