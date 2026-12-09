@@ -22,6 +22,8 @@ El proyecto implementa cinco herramientas para crear repositorios, gestionar iss
 
 ##  2. Tecnologías utilizadas
 
+<div align="center">
+
 | Tecnología | Función                     |
 | ---------- | --------------------------- |
 | Node.js    | Entorno de ejecución.       |
@@ -31,6 +33,9 @@ El proyecto implementa cinco herramientas para crear repositorios, gestionar iss
 | Zod        | Validación de datos.        |
 | dotenv     | Variables de entorno.       |
 | Vitest     | Pruebas unitarias.          |
+
+</div>
+
 
 ## 3. 📐 Arquitectura
 
