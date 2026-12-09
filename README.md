@@ -20,6 +20,9 @@ El proyecto implementa cinco herramientas para crear repositorios, gestionar iss
 - Manejo centralizado de errores y reintentos.
 - Pruebas unitarias con Vitest.
 
+
+
+
 ##  2. Tecnologías utilizadas
 
 <div align="center">
@@ -35,6 +38,8 @@ El proyecto implementa cinco herramientas para crear repositorios, gestionar iss
 | Vitest     | Pruebas unitarias.          |
 
 </div>
+
+
 
 
 ## 3. 📐 Arquitectura
@@ -66,6 +71,8 @@ flowchart TD
     E --> G
     G <--> H
 ```
+
+
 
 ## 4. 📂 Estructura del proyecto
 
@@ -121,6 +128,8 @@ proyecto-m5-mateo-zapata/
 ```
 
 
+
+
 ## 5.✋🏻 Requisitos e instalación
 
 ### Requisitos previos
@@ -161,6 +170,7 @@ npm run build
 
 
 
+
 ## 6. ⚙ Configuración de GitHub
 
 ### Obtener Personal Access Token
@@ -191,6 +201,9 @@ GITHUB_TEST_REPO=tu_repositorio_de_prueba
 
 No incluir valores reales del token en el repositorio.
 
+
+
+
 ## 7. 📌 Configuración en Antigravity
 
 1. Abrir Antigravity IDE.
@@ -218,6 +231,9 @@ Reemplazar las rutas por la ubicación real del proyecto.
 Guardar los cambios, actualizar los servidores MCP y verificar que aparezcan las cinco herramientas disponibles.
 
 La comunicación entre Antigravity y el servidor se realiza mediante STDIO.
+
+
+
 
 ## 8. 🔧 Herramientas disponibles
 
@@ -292,6 +308,9 @@ No requiere parámetros.
 
 La herramienta permite crear archivos, actualizar su contenido y realizar el primer commit en repositorios vacíos.
 
+
+
+
 ## 9. ⚙ Manejo de errores
 
 El servidor implementa una gestión centralizada de errores mediante categorías específicas:
@@ -309,37 +328,49 @@ El servidor implementa una gestión centralizada de errores mediante categorías
 
 También incorpora retry logic con exponential backoff para gestionar errores transitorios y limitar reintentos innecesarios.
 
+
+
 ## 10. 🧪 Testing
 
-El proyecto utiliza Vitest y mocks para verificar el funcionamiento de sus componentes sin realizar llamadas reales a GitHub API.
+El proyecto utiliza **Vitest** para ejecutar pruebas unitarias y mocks para simular dependencias externas, evitando llamadas reales a GitHub API durante los tests.
 
-| Archivo          | Pruebas                    |
-| ---------------- | -------------------------- |
-| `tools.test.ts`  | Validación de schemas.     |
-| `github.test.ts` | Operaciones de GitHub.     |
-| `errors.test.ts` | Transformación de errores. |
+Las pruebas se organizan en tres archivos:
 
-**Ejecutar las pruebas:**
+| **Archivo** | **Descripción** |
+|---|---|
+| `tools.test.ts` | Comprueba la validación de los esquemas de entrada mediante Zod. Verifica que los datos válidos sean aceptados y que los parámetros incorrectos, incompletos o fuera de las restricciones sean rechazados. |
+| `github.test.ts` | Verifica el funcionamiento de las cinco operaciones de GitHub mediante mocks de Octokit. Simula respuestas de la API para comprobar la creación de repositorios, gestión de issues, consulta de repositorios y creación de commits, sin realizar solicitudes reales. |
+| `errors.test.ts` | Comprueba la clasificación y transformación de errores. Verifica que los errores personalizados, las respuestas de GitHub y los errores de validación se conviertan en mensajes comprensibles y estructurados para el usuario. |
+
+### Ejecutar las pruebas
 
 ```bash
 npm run test
 ```
 
-**Compilar el proyecto:**
+### Compilar el proyecto
 
 ```bash
 npm run build
 ```
 
-**Debug con MCP Inspector**
+### Debug con MCP Inspector
 
 ```bash
 npm run inspector
 ```
 
-## 11. Licencia
+Permite iniciar MCP Inspector para inspeccionar el servidor, consultar las herramientas registradas y ejecutar pruebas manuales de sus operaciones mediante la comunicación MCP.
+
+
+
+
+## 11. 📃 Licencia
 
 Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [`LICENSE`](./LICENSE) incluido en la raíz del repositorio para conocer sus condiciones de uso, modificación y distribución.
+
+
+
 
 ## 12. © Autor
 
