@@ -241,10 +241,14 @@ La comunicación entre Antigravity y el servidor se realiza mediante STDIO.
 
 **Descripción:** crea un repositorio en la cuenta autenticada de GitHub.
 
+<div align="center">
+
 | Parámetro     | Tipo   | Descripción                  |
 | ------------- | ------ | ---------------------------- |
 | `name`        | string | Nombre del repositorio.      |
 | `description` | string | Descripción del repositorio. |
+
+</div>
 
 **Ejemplo de prompt:**
 
@@ -264,12 +268,17 @@ No requiere parámetros.
 
 **Descripción:** crea una issue en un repositorio existente.
 
+<div align="center">
+
 | Parámetro | Tipo   | Descripción                  |
 | --------- | ------ | ---------------------------- |
 | `owner`   | string | Propietario del repositorio. |
 | `repo`    | string | Nombre del repositorio.      |
 | `title`   | string | Título de la issue.          |
 | `body`    | string | Descripción de la issue.     |
+
+</div>
+
 
 **Ejemplo de prompt:**
 
@@ -279,11 +288,16 @@ No requiere parámetros.
 
 **Descripción:** consulta las issues abiertas de un repositorio, excluyendo los pull requests.
 
+<div align="center">
+
 | Parámetro | Tipo   | Descripción                    |
 | --------- | ------ | ------------------------------ |
 | `owner`   | string | Propietario del repositorio.   |
 | `repo`    | string | Nombre del repositorio.        |
 | `perPage` | number | Cantidad máxima de resultados. |
+
+</div>
+
 
 **Ejemplo de prompt:**
 
@@ -293,6 +307,8 @@ No requiere parámetros.
 
 **Descripción:** crea un archivo nuevo o actualiza uno existente mediante un commit.
 
+<div align="center">
+
 | Parámetro | Tipo   | Descripción                  |
 | --------- | ------ | ---------------------------- |
 | `owner`   | string | Propietario del repositorio. |
@@ -301,6 +317,10 @@ No requiere parámetros.
 | `message` | string | Mensaje del commit.          |
 | `content` | string | Contenido del archivo.       |
 | `branch`  | string | Rama de destino (opcional).  |
+
+</div>
+
+
 
 **Ejemplo de prompt:**
 
