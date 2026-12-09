@@ -196,15 +196,19 @@ export async function createCommit(input: CreateCommitInput): Promise<CreateComm
                     repo: input.repo
                 });
 
+
+            //Detectar si el repositorio todavía está vacío
+            const isEmptyRepository = repository.size === 0;
+
             //resolver la rama
-            const branch = input.branch ?? repository.default_branch;
+            const branch = input.branch ?? repository.default_branch ?? (isEmptyRepository ? "main" : undefined)
 
             if (!branch) {
                 throw new AppError(
                     "GITHUB_API_ERROR",
                     "El repositorio todavía no tiene una rama predeterminada",
                     {
-                        hint: "Inicializa el repositorio antes de crear el commit."
+                        hint: "Indica explícitamente la rama que deseas utilizar."
                     }
                 );
             }
