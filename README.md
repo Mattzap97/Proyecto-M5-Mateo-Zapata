@@ -69,6 +69,8 @@ flowchart TD
 
 ## 4. 📂 Estructura del proyecto
 
+<div align="center">
+
 ```text
 proyecto-m5-mateo-zapata/
 │
@@ -119,8 +121,10 @@ proyecto-m5-mateo-zapata/
 ├── vitest.config.ts
 └── README.md
 ```
+</div>
 
-## 5. Requisitos e instalación
+
+## 5.✋🏻 Requisitos e instalación
 
 ### Requisitos previos
 
@@ -151,7 +155,7 @@ npm install
 npm run build
 ```
 
-## 6. Configuración de GitHub
+## 6. ⚙ Configuración de GitHub
 
 ### Obtener Personal Access Token
 
@@ -181,7 +185,7 @@ GITHUB_TEST_REPO=tu_repositorio_de_prueba
 
 No incluir valores reales del token en el repositorio.
 
-## 7. Configuración en Antigravity
+## 7. 📌 Configuración en Antigravity
 
 1. Abrir Antigravity IDE.
 2. Acceder a MCP Servers.
