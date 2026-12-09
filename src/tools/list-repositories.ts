@@ -12,7 +12,7 @@ import { listRepositories } from "../github/operations.js";
 
 
 // HANDLER
-async function listRepositoriesHandler( input: ListRepositoriesInput): Promise<ListRepositoriesOutput> {
+async function listRepositoriesHandler(input: ListRepositoriesInput): Promise<ListRepositoriesOutput> {
     return listRepositories(input)
 };
 
