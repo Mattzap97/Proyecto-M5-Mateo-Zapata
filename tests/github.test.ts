@@ -1,8 +1,8 @@
 /*=======================================================================================================================================================
                                             TESTS DE OPERACIONES DE GITHUB
 ==========================================================================================================================================================*/
-import { beforeEach, describe, expect, it, vi} from "vitest";
-import { 
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
     createRepository,
     createIssue,
     listRepositories,
@@ -42,7 +42,7 @@ vi.mock("../src/github/client.js", () => ({
 
             issues: {
                 create: mocks.createIssue,
-                listForRepo: mocks. listIssues
+                listForRepo: mocks.listIssues
 
             }
 
@@ -151,7 +151,7 @@ describe("listRepositories", () => {
                 default_branch: "main",
                 updated_at: "2026-12-08T10:00:00Z",
                 created_at: "2026-12-08T10:00:00Z"
-                
+
             }
 
         ]);
@@ -211,6 +211,58 @@ describe("createCommit", () => {
         expect(result.data.commitSha).toBe("abc123");
         expect(result.meta.operation).toBe("created");
         expect(mocks.createOrUpdateFile).toHaveBeenCalledOnce();
+
+    });
+
+});
+
+
+//================================== LIST ISSUES =======================================
+
+describe("listIssues", () => {
+
+    it("Debe devolver únicamente los issues abiertos", async () => {
+
+        mocks.listIssues.mockResolvedValue({
+            data: [
+
+                {
+                    id: 10,
+                    number: 1,
+                    title: "Error en login",
+                    body: "Descripción",
+                    state: "open",
+                    html_url: "https://github.com/Mateo-Zapata/mi-repositorio/issues/1",
+                    user: { login: "Mateo-Zapata" },
+                    created_at: "2026-12-08T10:00:00Z",
+                    labels: [{ name: "bug" }]
+                },
+                {
+                    id: 11,
+                    number: 2,
+                    title: "Pull request",
+                    body: "prueba",
+                    state: "open",
+                    html_url: "https://github.com/Mateo-Zapata/mi-repositorio/pull/2",
+                    user: { login: "Mateo-Zapata" },
+                    created_at: "2026-12-08T10:00:00Z",
+                    labels: [],
+                    pull_request: {}
+                }
+
+            ]
+
+        });
+
+        const result = await listIssues({
+            owner: "Mateo-Zapata",
+            repo: "mi-repositorio",
+            perPage: 30
+        });
+
+        expect(result.ok).toBe(true);
+        expect(result.meta.total).toBe(1);
+        expect(result.data[0].title).toBe("Error en login")
 
     });
 
