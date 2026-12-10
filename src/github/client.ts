@@ -14,7 +14,7 @@ const GithubOctokit = Octokit.plugin(throttling);
 
 
 export const octokit = new GithubOctokit({
-    
+
     auth: env.GITHUB_TOKEN,
     userAgent: "github-mcp-server/1.0.0",
 
@@ -26,7 +26,7 @@ export const octokit = new GithubOctokit({
                 `[GitHub] Rate Limit: ${options.method} ${options.url}`
             );
 
-            if(retryCount < 1) {
+            if (retryCount < 1) {
                 client.log.warn(
                     `[GitHub] Reintentando después de ${retryAfter} segundos.`
                 );
@@ -46,7 +46,7 @@ export const octokit = new GithubOctokit({
                 `[GitHub] Límite secundario: ${options.method} ${options.url}`
             );
 
-            if(retryCount < 1) {
+            if (retryCount < 1) {
                 client.log.warn(
                     `[GitHub] Reintentando después de ${retryAfter} segundos.`
                 );
@@ -65,10 +65,10 @@ export const octokit = new GithubOctokit({
 //================================== VERIFICACIÓN EXPLÍCITA DE LA AUTENTICACIÓN =========================================
 
 export async function verifyAuth() {
-    const {data} =
+    const { data } =
         await octokit.rest.users.getAuthenticated();
 
-    return{
+    return {
 
         login: data.login,
         name: data.name,

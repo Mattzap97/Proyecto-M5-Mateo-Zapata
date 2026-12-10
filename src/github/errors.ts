@@ -34,7 +34,7 @@ export interface GitHubRetryOptions {
 
 function getErrorDetails(error: unknown): GitHubErrorResponse | undefined {
 
-    if(typeof error !== "object" || error === null) {
+    if (typeof error !== "object" || error === null) {
         return undefined;
     }
 
@@ -43,7 +43,7 @@ function getErrorDetails(error: unknown): GitHubErrorResponse | undefined {
 }
 
 
-export function getGitHubStatus(error:unknown): number | undefined {
+export function getGitHubStatus(error: unknown): number | undefined {
 
     const details = getErrorDetails(error);
     return details?.status ?? details?.response?.status;
@@ -54,7 +54,7 @@ export function getGitHubStatus(error:unknown): number | undefined {
 
 //================================= ERRORES DE NETWORK =====================================
 
-function isNetworkError(error: unknown): boolean{
+function isNetworkError(error: unknown): boolean {
 
     const details = getErrorDetails(error);
 
@@ -70,7 +70,7 @@ function isNetworkError(error: unknown): boolean{
 
     return details?.code !== undefined && networkCodes.includes(details.code);
 
-}      
+}
 
 
 
@@ -94,7 +94,7 @@ function isTransientError(error: unknown): boolean {
 
 export function normalizeGitHubError(error: unknown): AppError {
 
-    if(error instanceof AppError) {
+    if (error instanceof AppError) {
         return error;
     }
 
@@ -112,7 +112,7 @@ export function normalizeGitHubError(error: unknown): AppError {
 
 
     //401: Autenticación
-    if(status === 401){
+    if (status === 401) {
 
         return new AppError(
             "AUTHENTICATION_ERROR",
@@ -129,8 +129,8 @@ export function normalizeGitHubError(error: unknown): AppError {
         retryAfter !== undefined ||
         message.includes("secondary rate limit") ||
         message.includes("rate limit exceeded");
-    
-    if(status === 429 || (status === 403 && rateLimited)){
+
+    if (status === 429 || (status === 403 && rateLimited)) {
 
         return new AppError(
             "RATE_LIMIT_EXCEEDED",
@@ -143,7 +143,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // 403: permisos insuficientes
-    if(status === 403) {
+    if (status === 403) {
 
         return new AppError(
             "PERMISSION_ERROR",
@@ -156,7 +156,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // 404: recurso inexistente
-    if(status === 404) {
+    if (status === 404) {
 
         return new AppError(
             "NOT_FOUND",
@@ -169,7 +169,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // 422: Validación rechazada por GitHub
-    if(status === 422) {
+    if (status === 422) {
 
         return new AppError(
             "VALIDATION_ERROR",
@@ -182,7 +182,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // 409: Conflicto
-    if(status === 409) {
+    if (status === 409) {
 
         return new AppError(
             "GITHUB_API_ERROR",
@@ -195,7 +195,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // 5xx: Error del servidor GitHub
-    if(status !== undefined && status >= 500){
+    if (status !== undefined && status >= 500) {
 
         return new AppError(
             "GITHUB_API_ERROR",
@@ -208,7 +208,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // Errores de conexión
-    if(isNetworkError(error)) {
+    if (isNetworkError(error)) {
 
         return new AppError(
             "NETWORK_ERROR",
@@ -221,7 +221,7 @@ export function normalizeGitHubError(error: unknown): AppError {
     }
 
     // Error no clasificado
-    return new AppError (
+    return new AppError(
         "GITHUB_API_ERROR",
         "Se produjo un error inesperado al comunicarse con GitHub.",
         {
@@ -247,7 +247,7 @@ export async function withGitHubErrorHandling<T>(
     const retrySafe = options.retrySafe ?? false;
 
     try {
-        
+
         return await withRetry(
             operation,
             {
@@ -269,7 +269,7 @@ export async function withGitHubErrorHandling<T>(
 
                     const rateLimitDelay = getGitHubRetryDelay(error);
 
-                    if(rateLimitDelay !== undefined) {
+                    if (rateLimitDelay !== undefined) {
                         return rateLimitDelay;
                     }
 
@@ -280,7 +280,7 @@ export async function withGitHubErrorHandling<T>(
                 }
 
             }
-            
+
         )
 
     } catch (error: unknown) {
@@ -292,7 +292,7 @@ export async function withGitHubErrorHandling<T>(
             { operation: operationName },
             { code: appError.code }
         );
-        
+
         throw appError;
 
     }
@@ -315,7 +315,7 @@ function isRateLimitError(error: unknown): boolean {
 
     const message = details?.message?.toLowerCase() ?? "";
 
-    return(
+    return (
         status === 429 ||
         (
             status === 403 &&
@@ -330,30 +330,30 @@ function isRateLimitError(error: unknown): boolean {
 }
 
 
-function getGitHubRetryDelay( error: unknown): number | undefined {
+function getGitHubRetryDelay(error: unknown): number | undefined {
 
     const headers = getErrorDetails(error)?.response?.headers ?? {};
 
     const retryAfter = headers["retry-after"];
 
-    if(retryAfter !== undefined) {
-        
+    if (retryAfter !== undefined) {
+
         const seconds = Number(retryAfter);
 
-        if(Number.isFinite(seconds)) {
+        if (Number.isFinite(seconds)) {
             return Math.max(0, seconds * 1000);
         }
 
         const date = Date.parse(String(retryAfter));
 
-        if(Number.isNaN(date)) {
+        if (Number.isNaN(date)) {
             return Math.max(0, date - Date.now());
         }
     }
 
     const reset = Number(headers["x-ratelimit-reset"]);
 
-    if(Number.isFinite(reset) && reset > 0) {
+    if (Number.isFinite(reset) && reset > 0) {
         return Math.max(0, reset * 1000 - Date.now()) + 1000;
     }
 

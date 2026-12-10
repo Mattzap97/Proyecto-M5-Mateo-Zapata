@@ -26,7 +26,7 @@ export const GITHUB_TOOLS = [
 
 //======================================== REGISTRO DE TOOLS EN MCP SERVER ===================================================
 
-export function registerGithubTools( server: McpServer): void {
+export function registerGithubTools(server: McpServer): void {
 
 
     // 1. create repository
@@ -107,7 +107,7 @@ export function registerGithubTools( server: McpServer): void {
 
         listIssuesTool.handler
     );
-    
+
 }
 
 

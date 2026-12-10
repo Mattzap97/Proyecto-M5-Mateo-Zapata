@@ -214,61 +214,61 @@ export async function createCommit(input: CreateCommitInput): Promise<CreateComm
             }
 
             //verificar que la rama exista únicamente si el repositorio ya tiene contenido
-        if(!isEmptyRepository){ 
+            if (!isEmptyRepository) {
 
-            await octokit.rest.repos.getBranch({
-                owner: input.owner,
-                repo: input.repo,
-                branch
-            });
+                await octokit.rest.repos.getBranch({
+                    owner: input.owner,
+                    repo: input.repo,
+                    branch
+                });
 
-        }
+            }
 
-        //comprobar si el archivo ya existe
-        let existingSha: string | undefined;
-        if(!isEmptyRepository) {
+            //comprobar si el archivo ya existe
+            let existingSha: string | undefined;
+            if (!isEmptyRepository) {
 
-            try {
+                try {
 
-                const { data: currentFile } =
-                    await octokit.rest.repos.getContent({
-                        owner: input.owner,
-                        repo: input.repo,
-                        path: input.path,
-                        ref: branch
-                    });
+                    const { data: currentFile } =
+                        await octokit.rest.repos.getContent({
+                            owner: input.owner,
+                            repo: input.repo,
+                            path: input.path,
+                            ref: branch
+                        });
 
-                if (Array.isArray(currentFile)) {
-                    throw new AppError(
-                        "VALIDATION_ERROR",
-                        "La ruta indicada corresponde a un directorio.",
-                        {
-                            hint: "Indica la ruta de un archivo, incluyendo su nombre."
-                        }
-                    );
-                }
+                    if (Array.isArray(currentFile)) {
+                        throw new AppError(
+                            "VALIDATION_ERROR",
+                            "La ruta indicada corresponde a un directorio.",
+                            {
+                                hint: "Indica la ruta de un archivo, incluyendo su nombre."
+                            }
+                        );
+                    }
 
-                if (currentFile.type !== "file") {
-                    throw new AppError(
-                        "VALIDATION_ERROR",
-                        "La ruta indicada no corresponde a un archivo regular."
-                    );
-                }
+                    if (currentFile.type !== "file") {
+                        throw new AppError(
+                            "VALIDATION_ERROR",
+                            "La ruta indicada no corresponde a un archivo regular."
+                        );
+                    }
 
-                existingSha = currentFile.sha;
+                    existingSha = currentFile.sha;
 
-            } catch (error: unknown) {
+                } catch (error: unknown) {
 
-                //solo un 404 al consultar el archivo se interpreta como que todavía no existe
-                if (getGitHubStatus(error) !== 404) {
-                    throw error;
+                    //solo un 404 al consultar el archivo se interpreta como que todavía no existe
+                    if (getGitHubStatus(error) !== 404) {
+                        throw error;
+                    }
+
                 }
 
             }
 
-        }
 
-        
             //codificar el contenido en Base64
             const encodedContent = Buffer
                 .from(input.content, "utf8")

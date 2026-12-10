@@ -16,7 +16,7 @@ export interface LogContext {
 
 // Configuración del sistema de reintentos
 export interface RetryOptions {
-    maxAttempts?: number,          
+    maxAttempts?: number,
     baseDelayMs?: number,           //Tiempo inicial de espera
     maxDelayMs?: number,            //Tiempo máximo de espera
 
